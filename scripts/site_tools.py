@@ -19,7 +19,7 @@ LEGACY_UNTIL = "2026-10-04"  # manifest.json（凍結）が受け持つ最終日
 WD = {"Mon":"月","Tue":"火","Wed":"水","Thu":"木","Fri":"金","Sat":"土","Sun":"日"}
 
 NAV_CSS = """
-  .bnav{background:var(--wash); border-bottom:1px solid var(--hair); font-size:12.5px;}
+  .bnav{background:var(--wash); border-bottom:1px solid var(--hair); font-size:14px;}
   .bnav .wrap{display:flex; justify-content:space-between; padding-top:10px; padding-bottom:10px;}
   .bnav a{color:var(--soft); text-decoration:none;}
   .bnav a:hover{text-decoration:underline;}
