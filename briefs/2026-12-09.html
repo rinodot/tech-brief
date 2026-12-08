@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>テックブリーフ · 2026年12月9日（水）</title>
+<style>
+/* layout: 左に号の目次、右に 1 件ずつ。主役は絵本のようなコマ（ロボットの Claude が登場する場面の絵）。文字はコマの下の 1 行だけ。コマは広い画面で横に並べ、狭い画面で縦に積む */
+:root{
+  --bg:#0F1115; --panel:#151922; --panel2:#1B202B; --line:#2A303A; --line2:#3A4250;
+  --text:#E6E9EF; --muted:#9AA3B2; --dim:#5E6778;
+  --good:#36C2A8; --flow:#4F8CFF; --ai:#B48CFF; --bad:#FF6B6B; --tool:#FFB454;
+  --good-bg:#12302B; --bad-bg:#3A1A1D; --tool-bg:#3A2A12; --ai-bg:#271F3A; --flow-bg:#16233D; --code-bg:#0B0D11;
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,"Cascadia Code",monospace;
+  --wash:#151922; --hair:#2A303A; --soft:#9AA3B2; --grey:#5E6778;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0; color:var(--text); font-family:var(--sans); font-size:18px; line-height:1.8;}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg);}
+a{color:var(--flow)}
+code{font-family:var(--mono); font-size:.88em; background:var(--panel2); border:1px solid var(--line); padding:0 6px; border-radius:5px; color:var(--text); word-break:break-word;}
+:focus-visible{outline:2px solid var(--flow); outline-offset:2px; border-radius:6px;}
+
+.shell{display:grid; grid-template-columns:250px minmax(0,1fr);}
+.side{position:sticky; top:env(safe-area-inset-top,0px); align-self:start; height:100vh; overflow-y:auto; border-right:1px solid var(--line); background:var(--panel); padding-block:22px; padding-left:max(18px,env(safe-area-inset-left,0px)); padding-right:18px;}
+.side h1{font-size:18px; margin:0; letter-spacing:.02em;}
+.side .d{font-size:14px; color:var(--muted); margin:2px 0 18px;}
+.side .grp{font-size:14px; color:var(--dim); letter-spacing:.06em; margin:14px 0 6px;}
+.side a{display:grid; grid-template-columns:20px minmax(0,1fr); gap:6px; padding:7px 8px; border-radius:7px; color:var(--text); text-decoration:none; font-size:15px; line-height:1.55;}
+.side a:hover{background:var(--panel2);}
+.side a b{color:var(--flow); font-weight:700;}
+.side a.skip b{color:var(--dim);}
+.main{min-width:0; padding-block:28px 80px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));}
+.inner{max-width:900px; margin:0 auto; display:grid; gap:18px; min-width:0;}
+.lede{font-size:16px; color:var(--muted); border:1px dashed var(--line2); border-radius:10px; padding:10px 14px;}
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr;}
+  .side{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding-right:max(16px,env(safe-area-inset-right,0px));}
+}
+
+.item{display:grid; gap:14px; padding-top:26px; scroll-margin-top:16px; min-width:0;}
+.item + .item{border-top:1px solid var(--line); margin-top:22px;}
+.tags{display:flex; flex-wrap:wrap; gap:6px;}
+.tag{font-size:14px; font-weight:700; border-radius:999px; padding:1px 10px; border:1px solid;}
+.tag.tried{color:var(--good); border-color:var(--good); background:var(--good-bg);}
+.tag.tonight{color:var(--ai); border-color:var(--ai); background:var(--ai-bg);}
+.tag.plain{color:var(--muted); border-color:var(--line2);}
+.item h2{font-size:clamp(23px,2.8vw,30px); line-height:1.45; margin:0; text-wrap:balance;}
+.item .sub{color:var(--muted); font-size:17px; margin:-6px 0 0;}
+.sec{display:grid; gap:10px; margin-top:12px; min-width:0;}
+.sec h3{font-size:19px; margin:0; text-wrap:balance;}
+.notes{margin:0; padding-left:1.1em; font-size:15px; line-height:1.75; color:var(--muted); display:grid; gap:2px;}
+.notes b{color:var(--text); font-weight:600;}
+
+/* 絵本のコマ */
+.story{display:grid; gap:14px 12px; grid-template-columns:repeat(2,minmax(0,1fr));}
+.story.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:820px){ .story.three{grid-template-columns:1fr;} }
+@media (max-width:640px){ .story{grid-template-columns:1fr;} }
+.rowlab{grid-column:1/-1; font-size:14px; font-weight:800; letter-spacing:.06em; display:flex; align-items:center; gap:10px; margin-top:4px;}
+.rowlab::after{content:""; flex:1; height:1px; background:var(--line2);}
+.rowlab.now{color:var(--bad);} .rowlab.after{color:var(--good);}
+.pnl{display:grid; gap:8px; align-content:start; min-width:0;}
+.scene{border-radius:14px; overflow:hidden; line-height:0; border:1px solid var(--line);}
+.scene svg{display:block; width:100%; height:auto;}
+.cap{display:grid; grid-template-columns:26px minmax(0,1fr); gap:8px; align-items:start; font-size:17px; font-weight:700; line-height:1.55;}
+.cap .no{width:26px; height:26px; border-radius:50%; background:var(--text); color:var(--bg); display:grid; place-items:center; font-size:14px; font-weight:800;}
+.cap small{display:block; font-weight:400; color:var(--muted); font-size:15px; margin-top:2px;}
+
+/* ポスター（2 枚の絵を並べ、間に一言） */
+.vs{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; align-items:center;}
+.vs .scene{background:var(--panel);}
+.vs .mid{display:grid; justify-items:center; gap:2px; font-weight:800; color:var(--good); font-size:22px; line-height:1.3; text-align:center;}
+.vs .mid i{display:block; width:46px; height:4px; border-radius:2px; background:var(--good); position:relative;}
+.vs .mid i::after{content:""; position:absolute; right:-2px; top:-6px; width:12px; height:12px; border-top:4px solid var(--good); border-right:4px solid var(--good); transform:rotate(45deg);}
+.vs .mid small{font-size:15px; color:var(--muted); font-weight:500;}
+.vs .mid.plain{color:var(--muted); font-size:28px;}
+@media (max-width:640px){ .vs{grid-template-columns:1fr;} .vs .mid i{transform:rotate(90deg); margin:10px 0;} }
+
+/* 画面の絵 */
+.split{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:12px;}
+@media (max-width:720px){ .split{grid-template-columns:1fr;} }
+.win{min-width:0; background:var(--code-bg); border:1px solid var(--line2); border-radius:12px; overflow:hidden;}
+.wbar{display:flex; align-items:center; gap:10px; padding:6px 10px; background:var(--panel2); font-size:14px; color:var(--muted);}
+.wbar .dots{display:flex; gap:5px;}
+.wbar .dots i{width:9px; height:9px; border-radius:50%; display:block;}
+.wbar .dots i:nth-child(1){background:var(--bad);} .wbar .dots i:nth-child(2){background:var(--tool);} .wbar .dots i:nth-child(3){background:var(--good);}
+.code{padding:6px 0;}
+.ln{display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:8px; align-items:start; padding:2px 10px; font-family:var(--mono); font-size:14px; line-height:1.65;}
+.ln .no{color:var(--dim); text-align:right;}
+.ln .tx{white-space:pre-wrap; word-break:break-word;}
+.ln.hb{background:var(--bad-bg);} .ln.ht{background:var(--tool-bg);}
+.pill{font-family:var(--sans); font-size:14px; font-weight:700; border-radius:999px; padding:0 9px; color:var(--bg);}
+.pill.bad{background:var(--bad);} .pill.tool{background:var(--tool);}
+.ans{min-width:0; background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:12px 14px; display:grid; gap:8px; align-content:start;}
+.ans .t{font-size:14px; font-weight:700; color:var(--muted); letter-spacing:.04em;}
+.ans .who{display:flex; align-items:center; gap:10px; font-size:16px;}
+.ans .big{font-size:24px; font-weight:800; color:var(--bad);}
+.ans .why{border-top:1px solid var(--line2); padding-top:8px; display:grid; gap:4px; font-size:16px;}
+.ans .why b{color:var(--tool);}
+.ans .why span.f{color:var(--bad); font-weight:700;}
+.mono{font-family:var(--mono); font-size:14px;}
+.ans .f2{font-size:14px; color:var(--muted);}
+
+/* 絵文字の代わりの小さな絵 */
+.ico{width:34px; height:34px; flex:0 0 34px; display:block;}
+.warns{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+@media (max-width:760px){ .warns{grid-template-columns:1fr;} }
+.warn{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.55; min-width:0;}
+.warn b{display:block;}
+.warn span{color:var(--muted); font-size:15px;}
+
+.steps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+.st{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.6; min-width:0;}
+.st > div{min-width:0;}
+.st i{display:block; font-style:normal; font-weight:800; color:var(--flow); font-size:14px; letter-spacing:.06em;}
+@media (max-width:760px){ .steps{grid-template-columns:1fr;} }
+.ask{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; background:var(--flow-bg); border:1px solid var(--flow); border-radius:12px; padding:10px 12px;}
+.ask .q{font-size:16px; line-height:1.65; min-width:0; word-break:break-word;}
+.ask .q small{display:block; color:var(--muted); font-size:14px; letter-spacing:.06em;}
+.ask button{font:inherit; font-size:14px; font-weight:700; color:var(--bg); background:var(--flow); border:none; border-radius:7px; padding:5px 14px; cursor:pointer; white-space:nowrap;}
+@media (max-width:520px){ .ask{grid-template-columns:1fr;} .ask button{justify-self:start;} }
+.src{font-size:15px; color:var(--muted); margin:0;}
+.src a{color:var(--muted);}
+
+.skipl{display:grid; gap:8px;}
+.skipl div{display:grid; grid-template-columns:minmax(0,230px) minmax(0,1fr); gap:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:var(--panel);}
+.skipl b{font-weight:600;}
+.skipl span{color:var(--muted);}
+@media (max-width:560px){ .skipl div{grid-template-columns:1fr; gap:2px;} }
+.bnav .wrap{max-width:1150px; margin:0 auto; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));}
+.go{display:grid; gap:10px;}
+.gobtn{display:grid; gap:2px; text-decoration:none; background:var(--good); color:var(--bg); border-radius:12px; padding:12px 14px; font-weight:800; font-size:17px;}
+.gobtn small{font-weight:600; font-size:15px; opacity:.85;}
+form.dig{display:grid; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px;}
+form.dig label{font-size:15px; font-weight:800; letter-spacing:.04em; color:var(--muted);}
+form.dig textarea{width:100%; min-height:70px; border-radius:10px; border:1px solid var(--line2); background:var(--panel2); color:var(--text); font:inherit; font-size:16px; padding:8px 10px;}
+form.dig button{justify-self:end; font:inherit; font-weight:800; font-size:16px; border:none; border-radius:10px; padding:8px 16px; background:var(--flow); color:var(--bg); cursor:pointer;}
+form.dig small{color:var(--muted); font-size:15px;}
+nav.bnav{font-size:14px;}
+/* 試した結果の判定の行（問いごとに 2 通りを並べる） */
+.judge{display:grid; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel);}
+.judge .jh,.judge .jr{display:grid; grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr)); gap:8px; align-items:center; padding:8px 12px; font-size:16px; line-height:1.5;}
+.judge .jh{background:var(--panel2); color:var(--muted); font-size:14px; font-weight:700;}
+.judge .jr + .jr{border-top:1px solid var(--line);}
+.judge .jr span:not(:first-child),.judge .jh span:not(:first-child){text-align:center; font-weight:800;}
+.judge .jr span small{display:block; font-weight:500; color:var(--muted); font-size:14px;}
+.judge .g{color:var(--good);} .judge .m{color:var(--tool);} .judge .b{color:var(--bad);}
+@media (max-width:520px){ .judge .jh,.judge .jr{font-size:15px; padding:8px 10px; gap:6px;} .judge .jr span small{font-size:13px;} }
+.split{align-items:start;}
+.ln .tx.dim{color:var(--muted);}
+.scene.solo{max-width:560px; justify-self:center; width:100%; background:var(--panel);}
+/* 試した結果の実物（動画） */
+.film{display:grid; grid-template-columns:minmax(0,250px) minmax(0,1fr); gap:14px; align-items:start;}
+.film video{width:100%; height:auto; border-radius:14px; border:1px solid var(--line); background:#000; display:block;}
+@media (max-width:640px){ .film{grid-template-columns:1fr;} .film video{max-width:280px; justify-self:center;} }
+@media (max-width:640px){ .vs .mid i{margin:20px 0;} }
+/*BNAVCSS*/
+  .bnav{background:var(--wash); border-bottom:1px solid var(--hair); font-size:14px;}
+  .bnav .wrap{display:flex; justify-content:space-between; padding-top:10px; padding-bottom:10px;}
+  .bnav a{color:var(--soft); text-decoration:none;}
+  .bnav a:hover{text-decoration:underline;}
+  .bnav .dis{color:var(--grey);}
+</style>
+</head>
+<body>
+<!--BNAV START--><nav class="bnav"><div class="wrap"><a href="2026-12-08.html">← 12/8（火）</a><a href="../index.html">一覧</a><span class="dis" id="bnext">最新号</span></div></nav><script>(function(){var s=document.getElementById("bnext");if(!s)return;var m=location.pathname.match(/(\d{4}-\d{2}-\d{2})\.html$/);if(!m)return;var d=m[1];fetch("../manifests/index.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(ix){var n=(ix.days||[]).filter(function(x){return x>d}).sort()[0];if(!n)return null;return fetch("../manifests/"+n+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})}).then(function(e){if(!e)return;var p=e.date.split("-");var a=document.createElement("a");a.href=e.file;a.textContent=(+p[1])+"/"+(+p[2])+"（"+e.weekday+"）→";s.replaceWith(a)}).catch(function(){})})();</script><!--BNAV END-->
+
+<!-- 絵の部品（ロボットの Claude 3 つの顔・矢じり） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robot" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#FFB454"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <circle cx="31" cy="36" r="4.2" fill="#F4F1FF"/>
+      <circle cx="49" cy="36" r="4.2" fill="#F4F1FF"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#36C2A8"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="robot-sleepy" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#5E6778"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <path d="M26 37h9M45 37h9" stroke="#F4F1FF" stroke-width="3" stroke-linecap="round"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#5E6778"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="robot-happy" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#36C2A8"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <path d="M26 39q5-8 10 0M44 39q5-8 10 0" stroke="#F4F1FF" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="44" width="9" height="22" rx="4.5" fill="#8E6CD9" transform="rotate(-30 66 55)"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#36C2A8"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <marker id="ahRed" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF6B6B"/></marker>
+  </defs>
+</svg>
+
+<div class="shell">
+  <aside class="side">
+    <h1>テックブリーフ</h1>
+    <div class="d">2026-12-09（水） · 3 件</div>
+    <div class="grp">今日の 3 件</div>
+    <a href="#i1" data-jump="i1"><b>1</b><span>子どもの声を Mac の中だけで、1 文字ずつ時刻つきで書き起こす</span></a>
+    <a href="#i2" data-jump="i2"><b>2</b><span>自分の CLAUDE.md とスキルを「今のモデル向けか」点検させる</span></a>
+    <a href="#i3" data-jump="i3"><b>3</b><span>1 枚の絵が「背景・キャラ・文字」の層に分かれる</span></a>
+    <div class="grp">見送り</div>
+    <a href="#skip" data-jump="skip" class="skip"><b>–</b><span>安全審査などで見送ったもの</span></a>
+  </aside>
+
+  <main class="main">
+    <div class="inner">
+      <div class="lede">1 件目と 2 件目は手元で試した。1 件目は、入れようとした道具が安全審査で止まったので、使う部分だけを切り出して審査し直してから動かした。3 件目は Google の新しい画像モデルで、アカウントの操作になるので試していない</div>
+
+      <!-- ================= 1 ================= -->
+      <article class="item" id="i1">
+        <div class="tags"><span class="tag tried">手元で試した</span><span class="tag plain">入れる手間 30 分ほど</span><span class="tag plain">対象: 子どもの声の動画（kid-voice-video）</span></div>
+        <h2>子どもの声の録音を、Mac の中だけで 2 秒で書き起こし、1 文字ずつ「何秒目か」が付く。語の頭の時刻のずれは、いまの whisper の 10 分の 1</h2>
+        <p class="sub">Cohere Transcribe 2 Nano（12/7・Apache 2.0）を、使う部分だけ審査して手元で動かした。雑音の多い区間で同じ言葉をくり返す癖は、whisper と同じく残った</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま（whisper）</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="ざわざわした部屋で、Claude の吹き出しから同じ札が何枚も出てくる。札には ×12 と書いてある">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <g stroke="#5E6778" stroke-width="3" fill="none" stroke-linecap="round">
+                    <path d="M24 40 q10 -10 20 0 t20 0 t20 0"/><path d="M300 30 q10 -10 20 0 t20 0 t20 0"/><path d="M40 92 q8 -8 16 0 t16 0"/>
+                  </g>
+                  <use href="#robot-sleepy" x="40" y="120" width="80" height="100"/>
+                  <g>
+                    <rect x="140" y="54" width="112" height="30" rx="8" fill="#E6E9EF"/><text x="196" y="75" text-anchor="middle" font-size="15" font-weight="800" fill="#231A3D">おなじ文</text>
+                    <rect x="152" y="92" width="112" height="30" rx="8" fill="#E6E9EF"/><text x="208" y="113" text-anchor="middle" font-size="15" font-weight="800" fill="#231A3D">おなじ文</text>
+                    <rect x="164" y="130" width="112" height="30" rx="8" fill="#E6E9EF"/><text x="220" y="151" text-anchor="middle" font-size="15" font-weight="800" fill="#231A3D">おなじ文</text>
+                    <rect x="176" y="168" width="112" height="30" rx="8" fill="#E6E9EF"/><text x="232" y="189" text-anchor="middle" font-size="15" font-weight="800" fill="#231A3D">おなじ文</text>
+                  </g>
+                  <rect x="300" y="120" width="84" height="44" rx="12" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2.5"/>
+                  <text x="342" y="150" text-anchor="middle" font-size="24" font-weight="800" fill="#FF6B6B">×12</text>
+                  <text x="80" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#C9B6FF">whisper</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>雑音の区間で、同じ文を 12 回くり返す<small>11/22 の録音。手順書に書いてある癖が、今夜の再実行でもそのまま出た（93〜118 秒）。続く 28 秒は何も出さない</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="声の波の山の上に字幕の札が並ぶが、札が山から左にずれている">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <line x1="20" y1="170" x2="380" y2="170" stroke="#3A4250" stroke-width="2"/>
+                  <g fill="#4F8CFF">
+                    <rect x="60" y="148" width="6" height="44" rx="3"/><rect x="70" y="138" width="6" height="64" rx="3"/><rect x="80" y="152" width="6" height="36" rx="3"/>
+                    <rect x="170" y="140" width="6" height="60" rx="3"/><rect x="180" y="130" width="6" height="80" rx="3"/><rect x="190" y="146" width="6" height="48" rx="3"/>
+                    <rect x="290" y="144" width="6" height="52" rx="3"/><rect x="300" y="134" width="6" height="72" rx="3"/><rect x="310" y="150" width="6" height="40" rx="3"/>
+                  </g>
+                  <g font-size="17" font-weight="800">
+                    <rect x="30" y="74" width="56" height="34" rx="8" fill="#FFB454"/><text x="58" y="97" text-anchor="middle" fill="#3A2A12">字幕</text>
+                    <rect x="112" y="74" width="56" height="34" rx="8" fill="#FFB454"/><text x="140" y="97" text-anchor="middle" fill="#3A2A12">字幕</text>
+                    <rect x="236" y="74" width="56" height="34" rx="8" fill="#FFB454"/><text x="264" y="97" text-anchor="middle" fill="#3A2A12">字幕</text>
+                  </g>
+                  <g stroke="#FF6B6B" stroke-width="2.5" stroke-dasharray="4 4"><line x1="73" y1="112" x2="73" y2="132"/><line x1="183" y1="112" x2="183" y2="126"/><line x1="303" y1="112" x2="303" y2="128"/></g>
+                  <path d="M140 52 h42" stroke="#FF6B6B" stroke-width="3" marker-end="url(#ahRed)"/>
+                  <text x="196" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#FF6B6B">0.5 秒ずれる</text>
+                  <text x="200" y="250" text-anchor="middle" font-size="15" font-weight="700" fill="#9AA3B2">声の山</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>文字ごとの時刻はあるが、声の山からずれる<small>区切りの位置が分かっている合成音声 9 語で、語の頭は平均 0.47 秒、最大 1.0 秒ずれた</small></span></div>
+            </div>
+
+            <div class="rowlab after">Cohere Transcribe 2 Nano を足すと</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="声の山の真上に、1 文字ずつの札が時刻つきで並んでいる">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <line x1="20" y1="180" x2="380" y2="180" stroke="#3A4250" stroke-width="2"/>
+                  <g fill="#4F8CFF">
+                    <rect x="46" y="160" width="6" height="40" rx="3"/><rect x="56" y="150" width="6" height="60" rx="3"/>
+                    <rect x="106" y="162" width="6" height="36" rx="3"/><rect x="116" y="154" width="6" height="52" rx="3"/>
+                    <rect x="160" y="164" width="6" height="32" rx="3"/>
+                    <rect x="250" y="152" width="6" height="56" rx="3"/><rect x="260" y="142" width="6" height="76" rx="3"/>
+                    <rect x="320" y="158" width="6" height="44" rx="3"/>
+                  </g>
+                  <g font-size="22" font-weight="800" text-anchor="middle">
+                    <rect x="32" y="74" width="44" height="44" rx="8" fill="#12302B" stroke="#36C2A8" stroke-width="2"/><text x="54" y="104" fill="#E6E9EF">今</text>
+                    <rect x="92" y="74" width="44" height="44" rx="8" fill="#12302B" stroke="#36C2A8" stroke-width="2"/><text x="114" y="104" fill="#E6E9EF">日</text>
+                    <rect x="142" y="74" width="44" height="44" rx="8" fill="#12302B" stroke="#36C2A8" stroke-width="2"/><text x="164" y="104" fill="#E6E9EF">は</text>
+                    <rect x="236" y="74" width="44" height="44" rx="8" fill="#12302B" stroke="#36C2A8" stroke-width="2"/><text x="258" y="104" fill="#E6E9EF">公</text>
+                    <rect x="300" y="74" width="44" height="44" rx="8" fill="#12302B" stroke="#36C2A8" stroke-width="2"/><text x="322" y="104" fill="#E6E9EF">園</text>
+                  </g>
+                  <g font-size="15" font-weight="700" fill="#36C2A8" text-anchor="middle">
+                    <text x="54" y="62">0.08</text><text x="114" y="62">0.32</text><text x="164" y="62">0.40</text><text x="258" y="62">0.80</text><text x="322" y="62">1.28</text>
+                  </g>
+                  <g stroke="#36C2A8" stroke-width="2.5"><line x1="54" y1="122" x2="54" y2="146"/><line x1="114" y1="122" x2="114" y2="150"/><line x1="164" y1="122" x2="164" y2="160"/><line x1="258" y1="122" x2="258" y2="138"/><line x1="322" y1="122" x2="322" y2="154"/></g>
+                  <text x="200" y="250" text-anchor="middle" font-size="15" font-weight="700" fill="#9AA3B2">秒</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>1 文字ずつ、何秒目かが付く<small>同じ合成音声 9 語で、語の頭のずれは平均 0.04 秒（最大 0.11 秒）。札の数字は、合成音声の実際の出力</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="3 人の聞き手（Google レコーダー・whisper・Cohere）が並び、2 人以上が丸を上げた言葉だけが字幕になる">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <g>
+                    <rect x="28" y="100" width="92" height="104" rx="12" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/>
+                    <circle cx="74" cy="134" r="18" fill="#4F8CFF"/><rect x="62" y="158" width="24" height="30" rx="6" fill="#4F8CFF"/>
+                    <rect x="154" y="100" width="92" height="104" rx="12" fill="#2A303A" stroke="#9AA3B2" stroke-width="2"/>
+                    <circle cx="200" cy="134" r="18" fill="#9AA3B2"/><rect x="188" y="158" width="24" height="30" rx="6" fill="#9AA3B2"/>
+                    <rect x="280" y="100" width="92" height="104" rx="12" fill="#12302B" stroke="#36C2A8" stroke-width="2"/>
+                    <circle cx="326" cy="134" r="18" fill="#36C2A8"/><rect x="314" y="158" width="24" height="30" rx="6" fill="#36C2A8"/>
+                  </g>
+                  <g font-size="22" font-weight="800" text-anchor="middle"><text x="74" y="86" fill="#36C2A8">◯</text><text x="200" y="86" fill="#FF6B6B">✕</text><text x="326" y="86" fill="#36C2A8">◯</text></g>
+                  <g font-size="15" font-weight="700" text-anchor="middle" fill="#C9D0DC"><text x="74" y="222">Google</text><text x="200" y="222">whisper</text><text x="326" y="222">Cohere</text></g>
+                  <rect x="128" y="18" width="144" height="36" rx="10" fill="#36C2A8"/>
+                  <text x="200" y="42" text-anchor="middle" font-size="17" font-weight="800" fill="#0F1115">字幕に使う</text>
+                  <text x="200" y="250" text-anchor="middle" font-size="15" font-weight="700" fill="#9AA3B2">私の案</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>私の案: 字幕に使う言葉の多数決に、3 人目として入れる<small>今は「Google レコーダーと whisper の両方にある言葉だけ」。くり返しの癖は Cohere にもあるので、1 つに任せない</small></span></div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>試したのは 11/22 の録音 2 本（177 秒・156 秒）の写し。子どもの声の中身はこのページに出さず、数だけ書く</li>
+            <li>日本語と中国語は、単語ではなく 1 文字（トークン）ごとに時刻が付く（モデルの説明書きのとおり）</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>同じ 177 秒の録音を書き起こす時間（起動込み）</h3>
+          <div class="vs">
+            <div class="scene">
+              <svg viewBox="0 0 360 300" role="img" aria-label="whisper large-v3-turbo は 8.8 秒">
+                <rect width="360" height="300" fill="#151922"/>
+                <text x="180" y="38" text-anchor="middle" font-size="24" font-weight="800" fill="#9AA3B2">whisper</text>
+                <rect x="172" y="52" width="16" height="8" rx="2" fill="#5E6778"/>
+                <rect x="166" y="58" width="28" height="14" rx="4" fill="#5E6778"/>
+                <circle cx="180" cy="164" r="86" fill="#1C2333" stroke="#5E6778" stroke-width="10"/>
+                <text x="180" y="178" text-anchor="middle" font-size="56" font-weight="800" fill="#E6E9EF">8.8</text>
+                <text x="180" y="212" text-anchor="middle" font-size="20" fill="#9AA3B2">秒</text>
+                <text x="180" y="286" text-anchor="middle" font-size="17" font-weight="700" fill="#9AA3B2">large-v3-turbo（今の手順）</text>
+              </svg>
+            </div>
+            <div class="mid"><span>4.4 倍</span><i></i><small>速い</small></div>
+            <div class="scene">
+              <svg viewBox="0 0 360 300" role="img" aria-label="Cohere Transcribe 2 Nano は 2.0 秒">
+                <rect width="360" height="300" fill="#151922"/>
+                <text x="180" y="38" text-anchor="middle" font-size="24" font-weight="800" fill="#36C2A8">Cohere Nano</text>
+                <g stroke="#36C2A8" stroke-width="5" stroke-linecap="round" stroke-opacity=".55"><line x1="24" y1="134" x2="74" y2="134"/><line x1="14" y1="164" x2="74" y2="164"/><line x1="28" y1="194" x2="74" y2="194"/></g>
+                <rect x="172" y="52" width="16" height="8" rx="2" fill="#36C2A8"/>
+                <rect x="166" y="58" width="28" height="14" rx="4" fill="#36C2A8"/>
+                <circle cx="180" cy="164" r="86" fill="#12302B" stroke="#36C2A8" stroke-width="10"/>
+                <text x="180" y="178" text-anchor="middle" font-size="56" font-weight="800" fill="#36C2A8">2.0</text>
+                <text x="180" y="212" text-anchor="middle" font-size="20" fill="#9AA3B2">秒</text>
+                <text x="180" y="286" text-anchor="middle" font-size="17" font-weight="700" fill="#9AA3B2">0.45B・重み 0.9GB</text>
+              </svg>
+            </div>
+          </div>
+          <div class="judge">
+            <div class="jh"><span>比べたこと（同じ Mac）</span><span>whisper</span><span>Cohere Nano</span></div>
+            <div class="jr"><span>156 秒の録音（起動込み）</span><span>13.7 秒</span><span class="g">2.3 秒</span></div>
+            <div class="jr"><span>語の頭の時刻のずれ<small>合成音声 9 語。Cohere は 2 語の頭が時刻から外れた</small></span><span>平均 0.47 秒</span><span class="g">平均 0.04 秒</span></div>
+            <div class="jr"><span>Google レコーダーとの重なり<small>2 文字の組で数えた。録音 2 本</small></span><span>45%・46%</span><span class="g">52%・56%</span></div>
+            <div class="jr"><span>whisper が何も出さなかった 28 秒<small>177 秒の録音の 121〜150 秒</small></span><span class="b">空白</span><span class="g">64 字に時刻</span></div>
+            <div class="jr"><span>同じ言葉のくり返し<small>Cohere は 1 本目の 64〜96 秒と 2 本目の 96〜130 秒。その区間は時刻も付かない</small></span><span class="b">2 本とも</span><span class="b">2 本とも</span></div>
+          </div>
+          <ul class="notes">
+            <li>whisper は今の手順のコマンド（<code>-mc 0 -ojf</code>）のまま。Cohere は clean（言い直しを落とす書き方）。時間は時刻なしで測り、時刻は別に区間ごとに付けた</li>
+            <li>大きい 2B 版（4.3GB）も試した。くり返しは 1 か所に減ったが、片方の録音で書き出す量が減り、Google との重なりは 32%・57%。この用途は Nano で足りると私は見ている</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2.5"/><path d="M12 12l12 12M24 12L12 24" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/></svg><div><b>mlx-audio は丸ごと入れない</b><span>安全審査で Codex が ng（ほかのモデル用のサーバーや変換の処理）。使う 11 ファイルだけ切り出し、読み込みを自分で書いたら両方 ok</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>くり返しは残る</b><span>くり返した区間は、そのままでは時刻合わせが止まる。区間ごとに分けて付け直した</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M10 14h14a7 7 0 0 1 0 14H14" fill="none" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/><path d="M15 8l-6 6 6 6" fill="none" stroke="#36C2A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Mac の外に出ない</b><span>重みを取ったあとは手元のファイルだけを読む（審査でも通信は無かった）。子どもの声を外に出さない決まりと合う</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l13 7v14l-13 7-13-7V11z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><path d="M5 11l13 7 13-7M18 18v14" fill="none" stroke="#FFB454" stroke-width="2"/></svg><div><i>1</i>今夜の切り出し版（審査を通った版そのまま）を kid-voice-video の <code>tools/</code> に写す</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="9" cy="14" r="5" fill="#4F8CFF"/><circle cx="18" cy="14" r="5" fill="#9AA3B2"/><circle cx="27" cy="14" r="5" fill="#36C2A8"/><path d="M6 26h24" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/></svg><div><i>2</i>手順書の「時刻つきの文字起こし」に Cohere を足し、3 つのうち 2 つにある言葉を使う</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="9" width="28" height="18" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><rect x="9" y="20" width="18" height="4" rx="2" fill="#FFB454"/></svg><div><i>3</i>字幕の出る時刻を、Cohere の 1 文字ずつの時刻に合わせる</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-09&amp;i=1&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>kid-voice-video に Cohere の書き起こしを足し、3 つの多数決にする</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-09"><input type="hidden" name="i" value="1"><input type="hidden" name="m" value="dig">
+              <label for="q1">この記事を深掘りする</label>
+              <textarea id="q1" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://cohere.com/blog/transcribe-2">Cohere の発表（2026-12-07）</a>・<a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">モデルの説明書き（Hugging Face）</a>・<a href="https://pypi.org/project/mlx-audio/0.6.10/">mlx-audio 0.6.10（12/7）</a>・<a href="https://news.ycombinator.com/item?id=50799662">Hacker News（419 点）</a></p>
+        </section>
+      </article>
+
+      <!-- ================= 2 ================= -->
+      <article class="item" id="i2">
+        <div class="tags"><span class="tag tried">手元で試した</span><span class="tag plain">入れる手間 0（Claude Code に入っている）</span><span class="tag plain">対象: 全部のプロジェクトの決まり（~/.claude）</span></div>
+        <h2>自分の CLAUDE.md とスキルを、Claude Code に「今のモデル向けか」点検させる。もう無い節を指す決まりなど 18 か所に、直す差分が付いて返った</h2>
+        <p class="sub">Anthropic の記事「Unhobbling agent harnesses」（12/8）と <code>/doctor prompt-audit</code>。書き換えない設定で 1 回走らせた（14 分 35 秒）</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="分厚くなった決まりの帳面。付箋がたくさん貼られ、Claude が重そうに抱えている">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <rect x="170" y="70" width="190" height="150" rx="6" fill="#6B4F3A"/>
+                  <rect x="176" y="62" width="182" height="150" rx="4" fill="#E8E1D1"/>
+                  <rect x="180" y="54" width="176" height="150" rx="4" fill="#F3EEE2"/>
+                  <g fill="#B8B1A1"><rect x="196" y="74" width="120" height="6" rx="3"/><rect x="196" y="90" width="140" height="6" rx="3"/><rect x="196" y="106" width="100" height="6" rx="3"/><rect x="196" y="122" width="130" height="6" rx="3"/><rect x="196" y="138" width="110" height="6" rx="3"/><rect x="196" y="154" width="136" height="6" rx="3"/><rect x="196" y="170" width="90" height="6" rx="3"/></g>
+                  <g font-size="15" font-weight="800">
+                    <rect x="318" y="40" width="62" height="28" rx="4" fill="#FF6B6B" transform="rotate(8 349 54)"/><text x="349" y="60" text-anchor="middle" fill="#3A1A1D" transform="rotate(8 349 54)">必ず</text>
+                    <rect x="150" y="96" width="62" height="28" rx="4" fill="#FFB454" transform="rotate(-10 181 110)"/><text x="181" y="116" text-anchor="middle" fill="#3A2A12" transform="rotate(-10 181 110)">必ず</text>
+                    <rect x="300" y="176" width="88" height="28" rx="4" fill="#B48CFF" transform="rotate(-6 344 190)"/><text x="344" y="196" text-anchor="middle" fill="#231A3D" transform="rotate(-6 344 190)">それまでは</text>
+                  </g>
+                  <use href="#robot-sleepy" x="44" y="120" width="80" height="100"/>
+                  <path d="M122 124 q6 9 0 13 q-6 -4 0 -13z" fill="#4F8CFF"/>
+                  <text x="84" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#C9B6FF">Claude</text>
+                  <text x="268" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#9AA3B2">決まりの帳面</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>決まりは足すばかりで、減らす日が無い<small>昔のモデルの穴をふさいだ手当ても、そのまま残る</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="帳面の 1 行が矢印で別の本のページを指しているが、そのページは破り取られて無い">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <rect x="24" y="40" width="150" height="170" rx="4" fill="#F3EEE2"/>
+                  <g fill="#B8B1A1"><rect x="40" y="60" width="110" height="6" rx="3"/><rect x="40" y="76" width="90" height="6" rx="3"/><rect x="40" y="124" width="100" height="6" rx="3"/><rect x="40" y="140" width="80" height="6" rx="3"/></g>
+                  <rect x="34" y="94" width="130" height="20" rx="4" fill="#FFB454" fill-opacity=".45"/>
+                  <text x="99" y="110" text-anchor="middle" font-size="15" font-weight="800" fill="#3A2A12">◯◯節が正</text>
+                  <path d="M168 104 C 196 92, 212 92, 226 98" fill="none" stroke="#FF6B6B" stroke-width="4" marker-end="url(#ahRed)"/>
+                  <rect x="236" y="54" width="146" height="156" rx="4" fill="#E8E1D1"/>
+                  <path d="M262 92 l12 -8 l10 10 l12 -9 l10 9 l12 -8 l12 9 l10 -6 v70 l-10 6 l-12 -9 l-12 8 l-10 -9 l-12 9 l-10 -10 l-12 8z" fill="#1C2333"/>
+                  <text x="309" y="138" text-anchor="middle" font-size="16" font-weight="800" fill="#FF6B6B">無い</text>
+                  <text x="309" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="#5E6778">スキルの本</text>
+                  <text x="200" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#9AA3B2">指す先のページが消えている</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>決まりが、もう無いページを「正」と指している<small>今夜の点検で実際に見つかった（下の画面の絵）</small></span></div>
+            </div>
+
+            <div class="rowlab after">点検させると</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="Claude が虫めがねで帳面を 1 行ずつ見て、赤・橙・灰の付箋を貼っていく">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <rect x="168" y="36" width="200" height="180" rx="4" fill="#F3EEE2"/>
+                  <g fill="#B8B1A1"><rect x="184" y="56" width="130" height="6" rx="3"/><rect x="184" y="80" width="150" height="6" rx="3"/><rect x="184" y="104" width="110" height="6" rx="3"/><rect x="184" y="128" width="140" height="6" rx="3"/><rect x="184" y="152" width="120" height="6" rx="3"/><rect x="184" y="176" width="146" height="6" rx="3"/></g>
+                  <rect x="340" y="50" width="40" height="18" rx="3" fill="#FF6B6B"/>
+                  <rect x="340" y="98" width="40" height="18" rx="3" fill="#FFB454"/>
+                  <rect x="340" y="122" width="40" height="18" rx="3" fill="#FFB454"/>
+                  <rect x="340" y="170" width="40" height="18" rx="3" fill="#9AA3B2"/>
+                  <circle cx="276" cy="106" r="34" fill="#FFFFFF" fill-opacity=".35" stroke="#36C2A8" stroke-width="6"/>
+                  <line x1="252" y1="132" x2="176" y2="182" stroke="#36C2A8" stroke-width="9" stroke-linecap="round"/>
+                  <use href="#robot" x="70" y="120" width="80" height="100"/>
+                  <g font-size="15" font-weight="800">
+                    <rect x="14" y="20" width="140" height="28" rx="8" fill="#3A1A1D"/><text x="84" y="40" text-anchor="middle" fill="#FF6B6B">指す先が無い</text>
+                    <rect x="14" y="54" width="140" height="28" rx="8" fill="#3A2A12"/><text x="84" y="74" text-anchor="middle" fill="#FFB454">古い名残</text>
+                    <rect x="14" y="88" width="140" height="28" rx="8" fill="#2A303A"/><text x="84" y="108" text-anchor="middle" fill="#C9D0DC">本人が決める</text>
+                  </g>
+                  <text x="110" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#C9B6FF">Claude</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>1 行ずつ読んで、付箋と直す差分を付ける<small>計画モードで、書き込みの道具を外して走らせた。前後でファイルは 1 本も変わっていない</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="人が付箋の中から当てるものを選び、Claude が差分の紙を手渡している。帳面は薄くなっている">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <rect x="40" y="130" width="120" height="90" rx="4" fill="#F3EEE2"/>
+                  <g fill="#B8B1A1"><rect x="54" y="148" width="80" height="6" rx="3"/><rect x="54" y="166" width="92" height="6" rx="3"/><rect x="54" y="184" width="70" height="6" rx="3"/></g>
+                  <use href="#robot-happy" x="150" y="122" width="80" height="100"/>
+                  <rect x="214" y="80" width="78" height="96" rx="4" fill="#0B0D11" stroke="#3A4250" stroke-width="2"/>
+                  <g font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700"><text x="224" y="106" fill="#FF6B6B">- 古い</text><text x="224" y="132" fill="#36C2A8">+ 新しい</text></g>
+                  <circle cx="338" cy="140" r="16" fill="#F2C9A0"/>
+                  <path d="M322 137 a16 16 0 0 1 32 0 z" fill="#3A2E2A"/>
+                  <rect x="320" y="158" width="36" height="52" rx="10" fill="#4F8CFF"/>
+                  <rect x="296" y="60" width="96" height="34" rx="10" fill="#E6E9EF"/>
+                  <path d="M336 93 L348 93 L340 106 Z" fill="#E6E9EF"/>
+                  <text x="344" y="83" text-anchor="middle" font-size="16" font-weight="800" fill="#231A3D">1 と 3 を</text>
+                  <text x="338" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#9AA3B2">あなた</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>当てるかどうかは、番号で選ぶだけ<small>今夜は 1 つも当てていない。報告は手元に残した</small></span></div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li><code>/doctor prompt-audit</code> は 9/25 の 2.1.283 から入っている。12/3 の 2.1.335 で自作の仕組み向けの <code>/claude-api harness-audit</code> が足され、12/8 に Anthropic が使いどころの記事を出した</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>Anthropic の試験では、昔の手当てを足すほど費用だけが増えた</h3>
+          <div class="story">
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 200" role="img" aria-label="確かめ直しの指示を足すと、費用が 23% 増えた">
+                  <rect width="400" height="200" fill="#151922"/>
+                  <circle cx="74" cy="100" r="44" fill="#3A2A12" stroke="#FFB454" stroke-width="4"/>
+                  <path d="M56 100l12 12 24-26" fill="none" stroke="#FFB454" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M104 64 a40 40 0 1 1 -8 -8" fill="none" stroke="#FFB454" stroke-width="3" stroke-dasharray="5 5"/>
+                  <text x="270" y="96" text-anchor="middle" font-size="54" font-weight="800" fill="#FF6B6B">+23%</text>
+                  <text x="270" y="134" text-anchor="middle" font-size="17" fill="#9AA3B2">費用（1 件あたり）</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>「やり終えたら、もう一度調べ直して」<small>正確さは上がらなかった（44 件の問い合わせの平均）</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 200" role="img" aria-label="道具を使うたびに別のモデルが見張ると、費用が 89% 増えた">
+                  <rect width="400" height="200" fill="#151922"/>
+                  <circle cx="74" cy="100" r="44" fill="#16233D" stroke="#4F8CFF" stroke-width="4"/>
+                  <ellipse cx="74" cy="100" rx="26" ry="15" fill="#E6E9EF"/><circle cx="74" cy="100" r="9" fill="#4F8CFF"/>
+                  <text x="270" y="96" text-anchor="middle" font-size="54" font-weight="800" fill="#FF6B6B">+89%</text>
+                  <text x="270" y="134" text-anchor="middle" font-size="17" fill="#9AA3B2">費用（1 件あたり）</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>道具を使うたびに、別のモデルが見張る<small>正確さは上がらなかった</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 200" role="img" aria-label="調べ物を必ず専門のサブエージェントに回させると、費用が 55% 増えた">
+                  <rect width="400" height="200" fill="#151922"/>
+                  <circle cx="74" cy="100" r="44" fill="#271F3A" stroke="#B48CFF" stroke-width="4"/>
+                  <use href="#robot" x="44" y="70" width="36" height="45"/><use href="#robot" x="72" y="84" width="30" height="38"/>
+                  <text x="270" y="96" text-anchor="middle" font-size="54" font-weight="800" fill="#FF6B6B">+55%</text>
+                  <text x="270" y="134" text-anchor="middle" font-size="17" fill="#9AA3B2">費用（1 件あたり）</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>調べ物は「必ず」サブエージェントに回す<small>回せるようにしておくだけの形と比べた。本体も同じ注文を調べ直していた</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 200" role="img" aria-label="毎回念入りに、と強調すると、費用が 11% 増えた">
+                  <rect width="400" height="200" fill="#151922"/>
+                  <circle cx="74" cy="100" r="44" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="4"/>
+                  <text x="74" y="116" text-anchor="middle" font-size="44" font-weight="800" fill="#FF6B6B">!</text>
+                  <text x="270" y="96" text-anchor="middle" font-size="54" font-weight="800" fill="#FF6B6B">+11%</text>
+                  <text x="270" y="134" text-anchor="middle" font-size="17" fill="#9AA3B2">費用（1 件あたり）</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>「毎回、特に念入りに」の強調<small>IMPORTANT・MUST などの強調は、今は効き目の測れない合図だという</small></span></div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>どれも Anthropic が作った小さな問い合わせ窓口の試験（Opus 5.5）。点検のコマンドで直すと、1 件あたりの費用が約 23% 下がった。悪い書き方を自分たちで埋めて測ったので「例として読んで」と記事に但し書きがある</li>
+            <li>勧めていること: 目的と理由と終わりの条件を渡す。手順は順番が大事なときだけ書く。確かめるのは出来上がりに 1 回。無人で動かすなら、困ったことを知らせる道具を Claude に渡す</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>今夜の点検で見つかったもの（直す案 18 件・本人が決めるもの 9 件）</h3>
+          <div class="split">
+            <div class="win">
+              <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span>~/.claude/CLAUDE.md（画面操作のルール）</span></div>
+              <div class="code">
+                <div class="ln"><span class="no">156</span><span class="tx dim">- Mac のアプリへの座標クリック…</span><span></span></div>
+                <div class="ln hb"><span class="no">158</span><span class="tx">- 手順・プロファイルの対応表は orca-computer-use/SKILL.md の「本人ルール」節が正</span><span class="pill bad">無い</span></div>
+                <div class="ln"><span class="no">⋮</span><span class="tx"></span><span></span></div>
+                <div class="ln hb"><span class="no">161</span><span class="tx">- どの道具を使うかは、同スキルの「どの道具を使うか」節が正</span><span class="pill bad">無い</span></div>
+              </div>
+            </div>
+            <div class="ans">
+              <div class="t">指している先を開くと</div>
+              <div class="who"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="4" width="22" height="28" rx="3" fill="#E8E1D1"/><path d="M11 12h14M11 18h10M11 24h12" stroke="#B8B1A1" stroke-width="2.5" stroke-linecap="round"/></svg><span>orca-computer-use/SKILL.md<br>61 行・12/2 に更新</span></div>
+              <div class="big">→ 2 つの節とも 0 件</div>
+              <div class="why">
+                <div><b>中身</b>　orca computer の英語の案内に置き換わっていた</div>
+                <div><b>つまり</b>　11/4 に作った道具の使い分けは、今どこからも読まれていない</div>
+              </div>
+              <div class="f2">私が grep で開き直して確かめた</div>
+            </div>
+          </div>
+          <div class="judge">
+            <div class="jh"><span>点検が付けた付箋</span><span>数</span><span>確からしさ</span></div>
+            <div class="jr"><span>もう無い節を「正」と指している<small>上の 2 行ほか</small></span><span class="b">1 件</span><span class="b">高</span></div>
+            <div class="jr"><span>無いスキル名・無いメモリ・変わった手順を指している</span><span class="b">3 件</span><span class="b">高</span></div>
+            <div class="jr"><span>新しい決まりと古い決まりが、同じファイルに並ぶ</span><span class="b">1 件</span><span class="b">高</span></div>
+            <div class="jr"><span>「それまでは〜していた」の名残<small>CLAUDE.md とスキル 6 本。やめた決まりが今の決まりの隣に残る</small></span><span class="m">1 件</span><span class="m">中</span></div>
+            <div class="jr"><span>そのほか<small>まだ無い仕組みが前提の文・実績の記録・将来の予定・一般論・食い違う数え方など</small></span><span class="m">11 件</span><span class="m">中</span></div>
+            <div class="jr"><span>強い言い方</span><span class="m">1 件</span><span class="m">中</span></div>
+            <div class="jr"><span>本人が決めること<small>同じ決まりを 2 か所に持ち、中身がずれている など</small></span><span>9 件</span><span>—</span></div>
+          </div>
+          <ul class="notes">
+            <li>強い言い方として指されたのは、英語のスキル 1 本の "Be aggressive. Be creative. Refuse to give up." だけ。CLAUDE.md の「必ず」8 か所は、どれも直す案に入らなかった（どれにも理由が書いてあるからだと私は見ている）</li>
+            <li>点検は CLAUDE.md・出力スタイル・スキル 40 本を読んだと報告した。claude.ai から同期されるスキル 14 本とプラグインは、上書きされるので報告だけ。出力スタイルへの指摘は 0 件</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>重い</b><span>65 往復・14 分 35 秒。サブスクの枠をそれなりに使う</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="15" width="22" height="16" rx="3" fill="#271F3A" stroke="#B48CFF" stroke-width="2.5"/><path d="M12 15v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#B48CFF" stroke-width="2.5"/></svg><div><b>計画モードで走らせる</b><span>報告と差分の案だけを出させるため。今夜は書き込みの道具も外した</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2.5"/><path d="M12 12l12 12M24 12L12 24" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/></svg><div><b>~/.claude は履歴が無い</b><span>git で管理していないので、当てる前に写しを取る</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="5" width="22" height="28" rx="3" fill="#8A5A3C"/><rect x="10" y="9" width="16" height="21" rx="1" fill="#EDE6D6"/><path d="M12 15l2 2 4-4M12 23l2 2 4-4" fill="none" stroke="#36C2A8" stroke-width="2" stroke-linecap="round"/></svg><div><i>1</i>今夜の報告（手元に保存した 18 件の差分）を開き、高の 5 件から読む</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M10 14h14a7 7 0 0 1 0 14H14" fill="none" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/><path d="M15 8l-6 6 6 6" fill="none" stroke="#36C2A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><i>2</i><code>~/.claude</code> の写しを取ってから、選んだ番号だけ当てる</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="#F5E6A8"/><circle cx="15" cy="10" r="7" fill="#151922"/><circle cx="25" cy="25" r="6" fill="#FFB454"/><path d="M25 15v2M25 33v2M15 25h2M33 25h2" stroke="#FFB454" stroke-width="2" stroke-linecap="round"/></svg><div><i>3</i>月に 1 回、計画モードで <code>/doctor prompt-audit</code> をかけ直す</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-09&amp;i=2&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>今夜の点検の報告を読み、当てる差分を一緒に選ぶ</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-09"><input type="hidden" name="i" value="2"><input type="hidden" name="m" value="dig">
+              <label for="q2">この記事を深掘りする</label>
+              <textarea id="q2" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">Lance Martin「Unhobbling agent harnesses」（claude.dev、2026-12-08）</a>・<a href="https://code.claude.com/docs/en/changelog">Claude Code の changelog（2.1.283・2.1.335）</a></p>
+        </section>
+      </article>
+
+      <!-- ================= 3 ================= -->
+      <article class="item" id="i3">
+        <div class="tags"><span class="tag plain">まだ試していない</span><span class="tag plain">入れる手間 0（Gemini アプリ）</span><span class="tag plain">対象: 子どもの声の動画（kid-voice-video）</span></div>
+        <h2>1 枚の絵が「背景・キャラ・文字」の層に分かれて出てくる。キャラだけを透明の背景で抜き出し、次の場面へそのまま連れていける</h2>
+        <p class="sub">Google の画像モデル Nano Banana 3（12/8）。Gemini アプリなら誰でも使える。今夜は、アカウントの操作になるので試していない</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="額に入った 1 枚の絵。Claude がはさみで中のキャラを切り抜こうとしているが、赤い点線の切り取り線がキャラからずれている">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <rect x="150" y="22" width="226" height="176" rx="6" fill="#8A5A3C"/>
+                  <rect x="162" y="34" width="202" height="152" fill="#9FD3F5"/>
+                  <path d="M162 150 Q220 122 280 146 T364 138 V186 H162Z" fill="#7BC47F"/>
+                  <circle cx="336" cy="62" r="16" fill="#FFD866"/>
+                  <rect x="182" y="96" width="10" height="44" fill="#8A5A3C"/>
+                  <circle cx="187" cy="88" r="22" fill="#4E9A52"/>
+                  <circle cx="276" cy="116" r="20" fill="#F2C9A0"/>
+                  <path d="M256 112 a20 20 0 0 1 40 0 z" fill="#5A3E2B"/>
+                  <rect x="262" y="134" width="28" height="34" rx="8" fill="#FF8A5B"/>
+                  <rect x="264" y="166" width="9" height="16" rx="3" fill="#3A5BA0"/><rect x="280" y="166" width="9" height="16" rx="3" fill="#3A5BA0"/>
+                  <ellipse cx="292" cy="126" rx="34" ry="44" fill="none" stroke="#FF6B6B" stroke-width="3.5" stroke-dasharray="7 6"/>
+                  <use href="#robot" x="34" y="118" width="80" height="100"/>
+                  <g transform="translate(118 150) rotate(-20)">
+                    <circle cx="0" cy="0" r="9" fill="none" stroke="#FFB454" stroke-width="4"/>
+                    <circle cx="0" cy="22" r="9" fill="none" stroke="#FFB454" stroke-width="4"/>
+                    <path d="M7 4 L40 14 M7 18 L40 10" stroke="#E6E9EF" stroke-width="4" stroke-linecap="round"/>
+                  </g>
+                  <rect x="196" y="208" width="150" height="34" rx="10" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2"/>
+                  <text x="271" y="231" text-anchor="middle" font-size="16" font-weight="800" fill="#FF6B6B">線がずれる</text>
+                  <text x="74" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#C9B6FF">Claude</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>1 枚の絵から、キャラをはさみで切り抜く<small>kid-voice-video は、ChatGPT で作ったキャラ設定画から体の絵を切り分けている。指さしのポーズで顔の楕円がずれた記録がある（手順書・11/22）</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="題名の 1 か所だけを直したいのに、絵を丸ごと作り直す。紙が何枚も積まれ、時計が待ち時間を示している">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <g transform="rotate(-8 120 120)"><rect x="40" y="46" width="150" height="120" rx="5" fill="#D9D3C7"/></g>
+                  <g transform="rotate(5 130 120)"><rect x="50" y="50" width="150" height="120" rx="5" fill="#E8E1D1"/></g>
+                  <rect x="58" y="54" width="150" height="120" rx="5" fill="#F3EEE2"/>
+                  <rect x="68" y="64" width="130" height="80" fill="#9FD3F5"/>
+                  <path d="M68 124 Q110 108 150 122 T198 118 V144 H68Z" fill="#7BC47F"/>
+                  <rect x="72" y="148" width="122" height="22" rx="4" fill="#FF6B6B" fill-opacity=".25" stroke="#FF6B6B" stroke-width="2"/>
+                  <text x="133" y="165" text-anchor="middle" font-size="15" font-weight="800" fill="#B42A33">題名だけ直したい</text>
+                  <path d="M214 112 A44 44 0 1 1 214 136" fill="none" stroke="#FF6B6B" stroke-width="4" marker-end="url(#ahRed)"/>
+                  <text x="252" y="72" font-size="17" font-weight="800" fill="#FF6B6B">丸ごと作り直し</text>
+                  <circle cx="330" cy="168" r="30" fill="#1E2638" stroke="#9AA3B2" stroke-width="4"/>
+                  <path d="M330 168V150M330 168l12 6" stroke="#E6E9EF" stroke-width="4" stroke-linecap="round"/>
+                  <text x="330" y="222" text-anchor="middle" font-size="15" font-weight="700" fill="#9AA3B2">上限まで待つ</text>
+                  <use href="#robot-sleepy" x="216" y="138" width="64" height="80"/>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>1 か所だけ直したくても、絵ごと作り直す<small>手順書には、ChatGPT の使用上限に当たって、決まった時刻まで待った記録もある</small></span></div>
+            </div>
+
+            <div class="rowlab after">Nano Banana 3 だと</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="1 枚の絵が、背景・キャラ・文字の 3 枚の透明なシートに分かれて、斜めに重なっている">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <g transform="translate(40 120) skewX(-18)">
+                    <rect x="0" y="0" width="190" height="86" rx="6" fill="#9FD3F5"/>
+                    <path d="M0 60 Q60 40 120 58 T190 52 V86 H0Z" fill="#7BC47F"/>
+                    <rect x="22" y="28" width="8" height="34" fill="#8A5A3C"/><circle cx="26" cy="22" r="16" fill="#4E9A52"/>
+                    <rect x="112" y="22" width="8" height="36" fill="#8A5A3C"/><circle cx="116" cy="18" r="16" fill="#4E9A52"/>
+                  </g>
+                  <g transform="translate(76 70) skewX(-18)">
+                    <rect x="0" y="0" width="190" height="86" rx="6" fill="#FFFFFF" fill-opacity=".10" stroke="#36C2A8" stroke-width="2.5" stroke-dasharray="6 5"/>
+                    <circle cx="118" cy="26" r="15" fill="#F2C9A0"/><path d="M103 23 a15 15 0 0 1 30 0 z" fill="#5A3E2B"/>
+                    <rect x="106" y="40" width="24" height="28" rx="7" fill="#FF8A5B"/>
+                    <rect x="108" y="66" width="8" height="14" rx="3" fill="#3A5BA0"/><rect x="120" y="66" width="8" height="14" rx="3" fill="#3A5BA0"/>
+                  </g>
+                  <g transform="translate(112 20) skewX(-18)">
+                    <rect x="0" y="0" width="190" height="86" rx="6" fill="#FFFFFF" fill-opacity=".08" stroke="#FFB454" stroke-width="2.5" stroke-dasharray="6 5"/>
+                    <text x="95" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="#FFB454">おさんぽ</text>
+                  </g>
+                  <g font-size="15" font-weight="800">
+                    <text x="306" y="68" fill="#FFB454">文字</text>
+                    <text x="272" y="118" fill="#36C2A8">キャラ</text>
+                    <text x="236" y="172" fill="#9FD3F5">背景</text>
+                  </g>
+                  <rect x="22" y="222" width="270" height="30" rx="10" fill="#12302B"/>
+                  <text x="157" y="243" text-anchor="middle" font-size="15" font-weight="700" fill="#36C2A8">キャラの後ろにあった木も描き足す</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>1 枚の絵が、背景・キャラ・文字の層に分かれる<small>隠れていた所は、モデルが描き足して埋める（発表より）。物を指でなぞるか言葉で指すと、その 1 つだけを直せる</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="Claude が、透明な市松模様の上のキャラを持って、3 つの違う背景（昼の野原・夜・海）に順に置いていく。どれも同じキャラ">
+                  <rect width="400" height="260" fill="#1C2333"/>
+                  <rect y="226" width="400" height="34" fill="#252E42"/>
+                  <defs>
+                    <pattern id="chk3" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#3A4250"/><rect width="6" height="6" fill="#5E6778"/><rect x="6" y="6" width="6" height="6" fill="#5E6778"/></pattern>
+                  </defs>
+                  <use href="#robot-happy" x="6" y="124" width="76" height="96"/>
+                  <rect x="78" y="96" width="70" height="88" rx="6" fill="url(#chk3)" stroke="#36C2A8" stroke-width="2.5"/>
+                  <circle cx="113" cy="122" r="13" fill="#F2C9A0"/><path d="M100 119 a13 13 0 0 1 26 0 z" fill="#5A3E2B"/>
+                  <rect x="102" y="134" width="22" height="26" rx="6" fill="#FF8A5B"/>
+                  <rect x="104" y="158" width="7" height="13" rx="3" fill="#3A5BA0"/><rect x="115" y="158" width="7" height="13" rx="3" fill="#3A5BA0"/>
+                  <path d="M156 140 h18" stroke="#36C2A8" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M170 133 l8 7 -8 7" fill="none" stroke="#36C2A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="186" y="18" width="196" height="62" rx="6" fill="#9FD3F5"/><path d="M186 62 Q240 50 300 60 T382 56 V80 H186Z" fill="#7BC47F"/>
+                  <circle cx="344" cy="40" r="10" fill="#FFD866"/>
+                  <circle cx="232" cy="38" r="8" fill="#F2C9A0"/><path d="M224 36 a8 8 0 0 1 16 0 z" fill="#5A3E2B"/><rect x="226" y="45" width="12" height="15" rx="4" fill="#FF8A5B"/>
+                  <rect x="186" y="88" width="196" height="62" rx="6" fill="#22314F"/><circle cx="350" cy="106" r="10" fill="#F5E6A8"/><circle cx="355" cy="102" r="9" fill="#22314F"/>
+                  <circle cx="250" cy="108" r="8" fill="#F2C9A0"/><path d="M242 106 a8 8 0 0 1 16 0 z" fill="#5A3E2B"/><rect x="244" y="115" width="12" height="15" rx="4" fill="#FF8A5B"/>
+                  <rect x="186" y="158" width="196" height="62" rx="6" fill="#4F8CFF"/><path d="M186 196 q20 -8 40 0 t40 0 t40 0 t40 0 t36 0 V220 H186Z" fill="#2C5FBF"/>
+                  <circle cx="300" cy="178" r="8" fill="#F2C9A0"/><path d="M292 176 a8 8 0 0 1 16 0 z" fill="#5A3E2B"/><rect x="294" y="185" width="12" height="15" rx="4" fill="#FF8A5B"/>
+                  <text x="284" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#9AA3B2">どの場面も同じキャラ</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>キャラだけを透明の背景のまま、次の場面へ<small>場面をまたいでもキャラを同じに保つのが、発表の改良点の 1 つ。今の切り抜きが要らなくなるかは、まだ確かめていない</small></span></div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>発表に並ぶ新しい機能: 物を 1 つ選んで直す・層に分ける・色を 16 進の色番号で指定・背景を透明に・最大 8K まで拡大。API と Google Flow では SVG でも出せ、絵の中の字をあとから書き換えられる</li>
+            <li>どの機能がどこで使えるかは製品ごとに違う、と発表に但し書きがある。Gemini アプリで層に分けられるかは確かめていない</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>どこで使えるか（12/8 の発表）</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="9" y="3" width="18" height="30" rx="4" fill="#12302B" stroke="#36C2A8" stroke-width="2.5"/><circle cx="18" cy="28" r="1.8" fill="#36C2A8"/></svg><div><b>誰でも: Gemini アプリ</b><span>Google 検索・Gemini Notebook でも。18 歳以上</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M8 26l7-16 7 10 4-6 4 12z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/></svg><div><b>作る人向け: Figma Weave など</b><span>Adobe・Comfy・Unreal Engine にも順に入る</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="9" width="26" height="18" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2.5"/><path d="M11 15l4 3-4 3M18 21h7" stroke="#4F8CFF" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg><div><b>API: 有料の枠だけ</b><span>AI Studio は有料のキーか、Google AI Pro・Ultra の契約で</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2.5"/><path d="M12 12l12 12M24 12L12 24" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/></svg><div><b>子どもの写真は渡さない</b><span>kid-voice-video の決まり。渡すのは描いた設定画と背景だけ</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>Claude Code から呼ぶには</b><span>本人の Figma の MCP に Weave の道具はあるが、Weave とのつなぎがまだ（12/9 に確かめた）。費用は見ていない</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" fill="#271F3A" stroke="#B48CFF" stroke-width="2.5"/><path d="M12 18l4 4 8-9" fill="none" stroke="#B48CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>見えない印が付く</b><span>作った絵には SynthID の透かしと C2PA の来歴が入る</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="9" y="3" width="18" height="30" rx="4" fill="#12302B" stroke="#36C2A8" stroke-width="2.5"/><circle cx="18" cy="28" r="1.8" fill="#36C2A8"/></svg><div><i>1</i>Gemini アプリに、前の回のキャラ設定画（描いた絵）を渡し「ポーズごとに、透明の背景で分けて」と頼む</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="8" width="12" height="20" rx="2" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><rect x="20" y="8" width="12" height="20" rx="2" fill="#12302B" stroke="#36C2A8" stroke-width="2"/></svg><div><i>2</i>出た PNG を、<code>kvv sprites</code> の切り抜き（check_sprites.jpg）と並べて見比べる</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M8 26l7-16 7 10 4-6 4 12z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/></svg><div><i>3</i>使えそうなら、Figma の Weave をつなぎ、Claude Code から呼べるようにする（費用を見てから）</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-09&amp;i=3&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>kid-voice-video で、Nano Banana 3 の切り分けを今の切り抜きと比べる</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-09"><input type="hidden" name="i" value="3"><input type="hidden" name="m" value="dig">
+              <label for="q3">この記事を深掘りする</label>
+              <textarea id="q3" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/">Google の発表（2026-12-08）</a>・<a href="https://news.ycombinator.com/item?id=50810966">Hacker News（271 点）</a></p>
+        </section>
+      </article>
+
+      <!-- ================= 見送り ================= -->
+      <article class="item" id="skip">
+        <div class="tags"><span class="tag plain">見送り</span></div>
+        <h2 class="skiph">試して見送ったもの</h2>
+        <div class="skipl">
+          <div><b>Callhome</b><span>Claude が Webhook を自分で受け取って中身を確かめる MCP（12/8 公開）。安全審査で Codex が ng（自分で立てる設定で、受けた中身の置き場が認証なしで外から届く・公開版に中身が残る）。入れずに見送り</span></div>
+          <div><b>mekiki</b><span>AI がパッケージを入れる前に、名前を似せた偽物を止める道具（12/4 公開）。入れるにはビルド済みのバイナリか Rust のビルドが要る。手元に Rust が無く、バイナリは中身を審査できないので見送り</span></div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-jump]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var t=document.getElementById(a.getAttribute('data-jump')); if(!t) return;
+      e.preventDefault();
+      t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
