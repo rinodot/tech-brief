@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>テックブリーフ · 2026年12月10日（木）</title>
+<style>
+/* layout: 左に号の目次、右に 1 件ずつ。主役は絵本のようなコマ（ロボットの Claude が登場する場面の絵）。文字はコマの下の 1 行だけ。コマは広い画面で横に並べ、狭い画面で縦に積む */
+:root{
+  --bg:#0F1115; --panel:#151922; --panel2:#1B202B; --line:#2A303A; --line2:#3A4250;
+  --text:#E6E9EF; --muted:#9AA3B2; --dim:#5E6778;
+  --good:#36C2A8; --flow:#4F8CFF; --ai:#B48CFF; --bad:#FF6B6B; --tool:#FFB454;
+  --good-bg:#12302B; --bad-bg:#3A1A1D; --tool-bg:#3A2A12; --ai-bg:#271F3A; --flow-bg:#16233D; --code-bg:#0B0D11;
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,"Cascadia Code",monospace;
+  --wash:#151922; --hair:#2A303A; --soft:#9AA3B2; --grey:#5E6778;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0; color:var(--text); font-family:var(--sans); font-size:18px; line-height:1.8;}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg);}
+a{color:var(--flow)}
+code{font-family:var(--mono); font-size:.88em; background:var(--panel2); border:1px solid var(--line); padding:0 6px; border-radius:5px; color:var(--text); word-break:break-word;}
+:focus-visible{outline:2px solid var(--flow); outline-offset:2px; border-radius:6px;}
+
+.shell{display:grid; grid-template-columns:250px minmax(0,1fr);}
+.side{position:sticky; top:env(safe-area-inset-top,0px); align-self:start; height:100vh; overflow-y:auto; border-right:1px solid var(--line); background:var(--panel); padding-block:22px; padding-left:max(18px,env(safe-area-inset-left,0px)); padding-right:18px;}
+.side h1{font-size:18px; margin:0; letter-spacing:.02em;}
+.side .d{font-size:14px; color:var(--muted); margin:2px 0 18px;}
+.side .grp{font-size:14px; color:var(--dim); letter-spacing:.06em; margin:14px 0 6px;}
+.side a{display:grid; grid-template-columns:20px minmax(0,1fr); gap:6px; padding:7px 8px; border-radius:7px; color:var(--text); text-decoration:none; font-size:15px; line-height:1.55;}
+.side a:hover{background:var(--panel2);}
+.side a b{color:var(--flow); font-weight:700;}
+.side a.skip b{color:var(--dim);}
+.main{min-width:0; padding-block:28px 80px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));}
+.inner{max-width:900px; margin:0 auto; display:grid; gap:18px; min-width:0;}
+.lede{font-size:16px; color:var(--muted); border:1px dashed var(--line2); border-radius:10px; padding:10px 14px;}
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr;}
+  .side{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding-right:max(16px,env(safe-area-inset-right,0px));}
+}
+
+.item{display:grid; gap:14px; padding-top:26px; scroll-margin-top:16px; min-width:0;}
+.item + .item{border-top:1px solid var(--line); margin-top:22px;}
+.tags{display:flex; flex-wrap:wrap; gap:6px;}
+.tag{font-size:14px; font-weight:700; border-radius:999px; padding:1px 10px; border:1px solid;}
+.tag.tried{color:var(--good); border-color:var(--good); background:var(--good-bg);}
+.tag.tonight{color:var(--ai); border-color:var(--ai); background:var(--ai-bg);}
+.tag.plain{color:var(--muted); border-color:var(--line2);}
+.item h2{font-size:clamp(23px,2.8vw,30px); line-height:1.45; margin:0; text-wrap:balance;}
+.item .sub{color:var(--muted); font-size:17px; margin:-6px 0 0;}
+.sec{display:grid; gap:10px; margin-top:12px; min-width:0;}
+.sec h3{font-size:19px; margin:0; text-wrap:balance;}
+.notes{margin:0; padding-left:1.1em; font-size:15px; line-height:1.75; color:var(--muted); display:grid; gap:2px;}
+.notes b{color:var(--text); font-weight:600;}
+
+/* 絵本のコマ */
+.story{display:grid; gap:14px 12px; grid-template-columns:repeat(2,minmax(0,1fr));}
+.story.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:820px){ .story.three{grid-template-columns:1fr;} }
+@media (max-width:640px){ .story{grid-template-columns:1fr;} }
+.rowlab{grid-column:1/-1; font-size:14px; font-weight:800; letter-spacing:.06em; display:flex; align-items:center; gap:10px; margin-top:4px;}
+.rowlab::after{content:""; flex:1; height:1px; background:var(--line2);}
+.rowlab.now{color:var(--bad);} .rowlab.after{color:var(--good);}
+.pnl{display:grid; gap:8px; align-content:start; min-width:0;}
+.scene{border-radius:14px; overflow:hidden; line-height:0; border:1px solid var(--line);}
+.scene svg{display:block; width:100%; height:auto;}
+.cap{display:grid; grid-template-columns:26px minmax(0,1fr); gap:8px; align-items:start; font-size:17px; font-weight:700; line-height:1.55;}
+.cap .no{width:26px; height:26px; border-radius:50%; background:var(--text); color:var(--bg); display:grid; place-items:center; font-size:14px; font-weight:800;}
+.cap small{display:block; font-weight:400; color:var(--muted); font-size:15px; margin-top:2px;}
+
+/* ポスター（2 枚の絵を並べ、間に一言） */
+.vs{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; align-items:center;}
+.vs .scene{background:var(--panel);}
+.vs .mid{display:grid; justify-items:center; gap:2px; font-weight:800; color:var(--good); font-size:22px; line-height:1.3; text-align:center;}
+.vs .mid i{display:block; width:46px; height:4px; border-radius:2px; background:var(--good); position:relative;}
+.vs .mid i::after{content:""; position:absolute; right:-2px; top:-6px; width:12px; height:12px; border-top:4px solid var(--good); border-right:4px solid var(--good); transform:rotate(45deg);}
+.vs .mid small{font-size:15px; color:var(--muted); font-weight:500;}
+.vs .mid.plain{color:var(--muted); font-size:28px;}
+@media (max-width:640px){ .vs{grid-template-columns:1fr;} .vs .mid i{transform:rotate(90deg); margin:10px 0;} }
+
+/* 画面の絵 */
+.split{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:12px;}
+@media (max-width:720px){ .split{grid-template-columns:1fr;} }
+.win{min-width:0; background:var(--code-bg); border:1px solid var(--line2); border-radius:12px; overflow:hidden;}
+.wbar{display:flex; align-items:center; gap:10px; padding:6px 10px; background:var(--panel2); font-size:14px; color:var(--muted);}
+.wbar .dots{display:flex; gap:5px;}
+.wbar .dots i{width:9px; height:9px; border-radius:50%; display:block;}
+.wbar .dots i:nth-child(1){background:var(--bad);} .wbar .dots i:nth-child(2){background:var(--tool);} .wbar .dots i:nth-child(3){background:var(--good);}
+.code{padding:6px 0;}
+.ln{display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:8px; align-items:start; padding:2px 10px; font-family:var(--mono); font-size:14px; line-height:1.65;}
+.ln .no{color:var(--dim); text-align:right;}
+.ln .tx{white-space:pre-wrap; word-break:break-word;}
+.ln.hb{background:var(--bad-bg);} .ln.ht{background:var(--tool-bg);}
+.pill{font-family:var(--sans); font-size:14px; font-weight:700; border-radius:999px; padding:0 9px; color:var(--bg);}
+.pill.bad{background:var(--bad);} .pill.tool{background:var(--tool);}
+.ans{min-width:0; background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:12px 14px; display:grid; gap:8px; align-content:start;}
+.ans .t{font-size:14px; font-weight:700; color:var(--muted); letter-spacing:.04em;}
+.ans .who{display:flex; align-items:center; gap:10px; font-size:16px;}
+.ans .big{font-size:24px; font-weight:800; color:var(--bad);}
+.ans .why{border-top:1px solid var(--line2); padding-top:8px; display:grid; gap:4px; font-size:16px;}
+.ans .why b{color:var(--tool);}
+.ans .why span.f{color:var(--bad); font-weight:700;}
+.mono{font-family:var(--mono); font-size:14px;}
+.ans .f2{font-size:14px; color:var(--muted);}
+
+/* 絵文字の代わりの小さな絵 */
+.ico{width:34px; height:34px; flex:0 0 34px; display:block;}
+.warns{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+@media (max-width:760px){ .warns{grid-template-columns:1fr;} }
+.warn{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.55; min-width:0;}
+.warn b{display:block;}
+.warn span{color:var(--muted); font-size:15px;}
+
+.steps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+.st{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.6; min-width:0;}
+.st > div{min-width:0;}
+.st i{display:block; font-style:normal; font-weight:800; color:var(--flow); font-size:14px; letter-spacing:.06em;}
+@media (max-width:760px){ .steps{grid-template-columns:1fr;} }
+.ask{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; background:var(--flow-bg); border:1px solid var(--flow); border-radius:12px; padding:10px 12px;}
+.ask .q{font-size:16px; line-height:1.65; min-width:0; word-break:break-word;}
+.ask .q small{display:block; color:var(--muted); font-size:14px; letter-spacing:.06em;}
+.ask button{font:inherit; font-size:14px; font-weight:700; color:var(--bg); background:var(--flow); border:none; border-radius:7px; padding:5px 14px; cursor:pointer; white-space:nowrap;}
+@media (max-width:520px){ .ask{grid-template-columns:1fr;} .ask button{justify-self:start;} }
+.src{font-size:15px; color:var(--muted); margin:0;}
+.src a{color:var(--muted);}
+
+.skipl{display:grid; gap:8px;}
+.skipl div{display:grid; grid-template-columns:minmax(0,230px) minmax(0,1fr); gap:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:var(--panel);}
+.skipl b{font-weight:600;}
+.skipl span{color:var(--muted);}
+@media (max-width:560px){ .skipl div{grid-template-columns:1fr; gap:2px;} }
+.bnav .wrap{max-width:1150px; margin:0 auto; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));}
+.go{display:grid; gap:10px;}
+.gobtn{display:grid; gap:2px; text-decoration:none; background:var(--good); color:var(--bg); border-radius:12px; padding:12px 14px; font-weight:800; font-size:17px;}
+.gobtn small{font-weight:600; font-size:15px; opacity:.85;}
+form.dig{display:grid; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px;}
+form.dig label{font-size:15px; font-weight:800; letter-spacing:.04em; color:var(--muted);}
+form.dig textarea{width:100%; min-height:70px; border-radius:10px; border:1px solid var(--line2); background:var(--panel2); color:var(--text); font:inherit; font-size:16px; padding:8px 10px;}
+form.dig button{justify-self:end; font:inherit; font-weight:800; font-size:16px; border:none; border-radius:10px; padding:8px 16px; background:var(--flow); color:var(--bg); cursor:pointer;}
+form.dig small{color:var(--muted); font-size:15px;}
+nav.bnav{font-size:14px;}
+/* 試した結果の判定の行（問いごとに 2 通りを並べる） */
+.judge{display:grid; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel);}
+.judge .jh,.judge .jr{display:grid; grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr)); gap:8px; align-items:center; padding:8px 12px; font-size:16px; line-height:1.5;}
+.judge .jh{background:var(--panel2); color:var(--muted); font-size:14px; font-weight:700;}
+.judge .jr + .jr{border-top:1px solid var(--line);}
+.judge .jr span:not(:first-child),.judge .jh span:not(:first-child){text-align:center; font-weight:800;}
+.judge .jr span small{display:block; font-weight:500; color:var(--muted); font-size:14px;}
+.judge .g{color:var(--good);} .judge .m{color:var(--tool);} .judge .b{color:var(--bad);}
+@media (max-width:520px){ .judge .jh,.judge .jr{font-size:15px; padding:8px 10px; gap:6px;} .judge .jr span small{font-size:13px;} }
+.split{align-items:start;}
+.ln .tx.dim{color:var(--muted);}
+.scene.solo{max-width:560px; justify-self:center; width:100%; background:var(--panel);}
+/* 試した結果の実物（動画） */
+.film{display:grid; grid-template-columns:minmax(0,250px) minmax(0,1fr); gap:14px; align-items:start;}
+.film video{width:100%; height:auto; border-radius:14px; border:1px solid var(--line); background:#000; display:block;}
+@media (max-width:640px){ .film{grid-template-columns:1fr;} .film video{max-width:280px; justify-self:center;} }
+@media (max-width:640px){ .vs .mid i{margin:20px 0;} }
+/*BNAVCSS*/
+  .bnav{background:var(--wash); border-bottom:1px solid var(--hair); font-size:14px;}
+  .bnav .wrap{display:flex; justify-content:space-between; padding-top:10px; padding-bottom:10px;}
+  .bnav a{color:var(--soft); text-decoration:none;}
+  .bnav a:hover{text-decoration:underline;}
+  .bnav .dis{color:var(--grey);}
+</style>
+</head>
+<body>
+<!--BNAV START--><nav class="bnav"><div class="wrap"><a href="2026-12-09.html">← 12/9（水）</a><a href="../index.html">一覧</a><span class="dis" id="bnext">最新号</span></div></nav><script>(function(){var s=document.getElementById("bnext");if(!s)return;var m=location.pathname.match(/(\d{4}-\d{2}-\d{2})\.html$/);if(!m)return;var d=m[1];fetch("../manifests/index.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(ix){var n=(ix.days||[]).filter(function(x){return x>d}).sort()[0];if(!n)return null;return fetch("../manifests/"+n+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})}).then(function(e){if(!e)return;var p=e.date.split("-");var a=document.createElement("a");a.href=e.file;a.textContent=(+p[1])+"/"+(+p[2])+"（"+e.weekday+"）→";s.replaceWith(a)}).catch(function(){})})();</script><!--BNAV END-->
+
+<!-- 絵の部品（ロボットの Claude 3 つの顔・矢じり） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robot" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#FFB454"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <circle cx="31" cy="36" r="4.2" fill="#F4F1FF"/>
+      <circle cx="49" cy="36" r="4.2" fill="#F4F1FF"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#36C2A8"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="robot-sleepy" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#5E6778"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <path d="M26 37h9M45 37h9" stroke="#F4F1FF" stroke-width="3" stroke-linecap="round"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#5E6778"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="robot-happy" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#36C2A8"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <path d="M26 39q5-8 10 0M44 39q5-8 10 0" stroke="#F4F1FF" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="44" width="9" height="22" rx="4.5" fill="#8E6CD9" transform="rotate(-30 66 55)"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#36C2A8"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="medbot" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#FF6B6B"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#36C2A8"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#0E2A25"/>
+      <circle cx="31" cy="36" r="4.2" fill="#F4F1FF"/>
+      <circle cx="49" cy="36" r="4.2" fill="#F4F1FF"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#2A9A86"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#2A9A86"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#E6E9EF"/>
+      <path d="M40 66v14M33 73h14" stroke="#FF6B6B" stroke-width="4" stroke-linecap="round"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#1F7A6A"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#1F7A6A"/>
+    </symbol>
+    <marker id="ahRed" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF6B6B"/></marker>
+  </defs>
+</svg>
+
+
+<div class="shell">
+  <aside class="side">
+    <h1>テックブリーフ</h1>
+    <div class="d">2026-12-10（木） · 3 件</div>
+    <div class="grp">今日の 3 件</div>
+    <a href="#i1" data-jump="i1"><b>1</b><span>健診の紙と健康の記録を、Mac の中の医療の AI が読む</span></a>
+    <a href="#i2" data-jump="i2"><b>2</b><span>Cloudflare の公式の新しい CLI と、審査で止まった理由</span></a>
+    <a href="#i3" data-jump="i3"><b>3</b><span>メモリに入らない大きなモデルを、SSD から読んで手元で動かす</span></a>
+    <div class="grp">見送り</div>
+    <a href="#skip" data-jump="skip" class="skip"><b>–</b><span>安全審査などで見送ったもの</span></a>
+  </aside>
+
+  <main class="main">
+    <div class="inner">
+      <div class="lede">1 件目は手元で試した（健康の値は使わず、作り物の健診表と記録で）。2 件目は入れる前の安全審査で止まったので、止まった理由を中身を開いて確かめた。3 件目は配布物がビルド済みのアプリだけで審査できず、試していない</div>
+
+      <!-- ================= 1 ================= -->
+      <article class="item" id="i1">
+        <div class="tags"><span class="tag tried">手元で試した</span><span class="tag plain">入れる手間 モデル 6.2GB を落とすだけ（llama.cpp は入っている）</span><span class="tag plain">対象: 健康の記録（health_ai）</span></div>
+        <h2>健診の紙と毎日の健康の記録を、Mac の外に出さずに医療向けの AI が読む。作り物の健診表で、基準から外れた 6 項目を全部当てた</h2>
+        <p class="sub">Google の MedGemma 2（12/3・小さい版 E4B）を、手元の llama.cpp で動かした。記録への問いは自分で SQL を書いて確かめてから答える。ただし 4 問のうち 1 問で、SQL は通るのに意味を取り違えた</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="家の形をした Mac の中に健康の帳面と鍵がある。外の雲に向かう矢印は赤いばつで止められ、Claude にだけ緑の矢印が通っている">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <path d="M30 116L130 40l100 76v120H30z" fill="#16233D" stroke="#4F8CFF" stroke-width="3" stroke-linejoin="round"/>
+                  <rect x="78" y="128" width="64" height="80" rx="6" fill="#E6E9EF"/>
+                  <path d="M88 148h44M88 164h44M88 180h30" stroke="#5E6778" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M96 134l6 6 12-12" stroke="#36C2A8" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <rect x="158" y="160" width="40" height="34" rx="6" fill="#FFB454"/>
+                  <path d="M166 160v-10a12 12 0 0 1 24 0v10" fill="none" stroke="#FFB454" stroke-width="5"/>
+                  <text x="130" y="232" text-anchor="middle" font-size="16" fill="#9AA3B2">健康の記録</text>
+                  <path d="M296 44a18 18 0 0 1 34-6 14 14 0 0 1 22 14 12 12 0 0 1-4 24h-50a15 15 0 0 1-2-32z" fill="#1B202B" stroke="#5E6778" stroke-width="2.5"/>
+                  <text x="326" y="102" text-anchor="middle" font-size="15" fill="#9AA3B2">ほかの AI</text>
+                  <path d="M232 92l44-24" stroke="#FF6B6B" stroke-width="4" marker-end="url(#ahRed)"/>
+                  <path d="M246 66l16 16M262 66l-16 16" stroke="#FF6B6B" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M234 186h50" stroke="#36C2A8" stroke-width="4" stroke-dasharray="6 5"/>
+                  <use href="#robot" x="296" y="140" width="72" height="90"/>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>健康の値は、Claude のほかには出さない決まり<small>health_ai の CLAUDE.md。外に出してよいのは Claude だけ（12/6 本人の承認）</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="健康の帳面の横に、健康診断の紙が別に置かれていて、帳面とつながっていない">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="40" y="40" width="140" height="180" rx="8" fill="#16233D" stroke="#4F8CFF" stroke-width="3"/>
+                  <text x="110" y="72" text-anchor="middle" font-size="16" font-weight="700" fill="#4F8CFF">毎日の記録</text>
+                  <path d="M58 180l22-30 20 14 22-40 20 22 20-34" fill="none" stroke="#36C2A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="110" y="206" text-anchor="middle" font-size="15" fill="#9AA3B2">睡眠・心拍・歩数</text>
+                  <g transform="rotate(6 296 130)">
+                    <rect x="226" y="46" width="140" height="176" rx="4" fill="#E6E9EF"/>
+                    <text x="296" y="74" text-anchor="middle" font-size="16" font-weight="800" fill="#0F1115">健診の結果</text>
+                    <path d="M240 94h112M240 116h112M240 138h112M240 160h112M240 182h112" stroke="#9AA3B2" stroke-width="2"/>
+                    <path d="M300 86v108" stroke="#9AA3B2" stroke-width="2"/>
+                  </g>
+                  <path d="M188 130h28" stroke="#5E6778" stroke-width="3" stroke-dasharray="4 6"/>
+                  <text x="202" y="120" text-anchor="middle" font-size="18" font-weight="800" fill="#5E6778">?</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>健診の紙は、まだ記録に入っていない<small>health_ai の CLAUDE.md・STATUS.md・docs を「健診」「健康診断」「検診」で探して 0 件</small></span></div>
+            </div>
+
+            <div class="rowlab after">MedGemma 2 を Mac の中に置くと</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="医療の AI のロボットが虫めがねで健診の紙を読み、6 か所に赤い丸を付けている">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="150" y="26" width="160" height="212" rx="4" fill="#E6E9EF"/>
+                  <text x="230" y="52" text-anchor="middle" font-size="16" font-weight="800" fill="#0F1115">健診の結果</text>
+                  <g stroke="#9AA3B2" stroke-width="1.5"><path d="M164 66h132M164 86h132M164 106h132M164 126h132M164 146h132M164 166h132M164 186h132M164 206h132M164 226h132"/></g>
+                  <g fill="none" stroke="#FF6B6B" stroke-width="3"><ellipse cx="262" cy="76" rx="22" ry="9"/><ellipse cx="262" cy="96" rx="22" ry="9"/><ellipse cx="262" cy="136" rx="22" ry="9"/><ellipse cx="262" cy="156" rx="22" ry="9"/><ellipse cx="262" cy="196" rx="22" ry="9"/><ellipse cx="262" cy="216" rx="22" ry="9"/></g>
+                  <use href="#medbot" x="30" y="110" width="96" height="120"/>
+                  <circle cx="132" cy="96" r="22" fill="none" stroke="#FFB454" stroke-width="5"/>
+                  <path d="M116 112l-14 14" stroke="#FFB454" stroke-width="6" stroke-linecap="round"/>
+                  <text x="352" y="138" text-anchor="middle" font-size="26" font-weight="800" fill="#FF6B6B">6</text>
+                  <text x="352" y="160" text-anchor="middle" font-size="15" fill="#9AA3B2">か所</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>健診の紙を読み、基準から外れた所に印を付ける<small>作り物の健診表（20 項目・判定の欄は空）。きれいな写しで、値は 20 項目とも正しく、外れた 6 項目を全部当てた</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="医療の AI が SQL と書いたカードを引き出しに差し込み、引き出しから数字の札が返ってきて、それを見て答えている">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <use href="#medbot" x="20" y="96" width="96" height="120"/>
+                  <rect x="118" y="44" width="122" height="56" rx="8" fill="#0B0D11" stroke="#B48CFF" stroke-width="2.5"/>
+                  <text x="179" y="78" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="700" fill="#B48CFF">SELECT …</text>
+                  <rect x="262" y="40" width="120" height="180" rx="8" fill="#16233D" stroke="#4F8CFF" stroke-width="3"/>
+                  <rect x="276" y="60" width="92" height="40" rx="5" fill="#1B202B" stroke="#4F8CFF" stroke-width="2"/>
+                  <rect x="276" y="110" width="92" height="40" rx="5" fill="#1B202B" stroke="#4F8CFF" stroke-width="2"/>
+                  <rect x="276" y="160" width="92" height="40" rx="5" fill="#1B202B" stroke="#4F8CFF" stroke-width="2"/>
+                  <path d="M244 72h14" stroke="#B48CFF" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="150" y="150" width="96" height="44" rx="8" fill="#12302B" stroke="#36C2A8" stroke-width="2.5"/>
+                  <text x="198" y="179" text-anchor="middle" font-size="18" font-weight="800" fill="#36C2A8">+24 分</text>
+                  <path d="M270 180h-18" stroke="#36C2A8" stroke-width="4" stroke-linecap="round"/>
+                  <text x="322" y="240" text-anchor="middle" font-size="15" fill="#9AA3B2">記録（DuckDB）</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>記録に SQL で問い合わせ、数字を確かめてから答える<small>health_ai と同じ列の、作り物の 8 週間分。「直近 7 日の睡眠は前の 4 週間より何分違う？」に 24.1 分（正解）</small></span></div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>健康の値は 1 つも使っていない。健診表も記録も、仕込みを入れた作り物（health_ai と同じ列の形だけを写した）</li>
+            <li>モデルは 127.0.0.1 だけで待ち受けるサーバーで動かした。重みを落としたあとは、外に何も送っていない</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>試した結果（作り物のデータ・同じ Mac）</h3>
+          <div class="judge">
+            <div class="jh"><span>試したこと</span><span>考えない設定</span><span>考える設定</span></div>
+            <div class="jr"><span>健診表・きれいな写し<small>外れた 6 項目に印が付いたか</small></span><span class="g">6 / 6<small>20 秒</small></span><span class="g">6 / 6<small>89 秒</small></span></div>
+            <div class="jr"><span>健診表・写真ふう<small>傾き・ぼかし・影を足した同じ表</small></span><span class="m">4 / 6<small>ALT と拡張期血圧を落とした</small></span><span class="b">答えが出ない<small>9,000 トークン考えて止まった</small></span></div>
+            <div class="jr"><span>数を答える 3 つの問い<small>SQL を自分で書いて答える</small></span><span class="m">2 / 3<small>1 問は SQL の意味違い</small></span><span class="m">2 / 3<small>同じ問いで同じ違い</small></span></div>
+            <div class="jr"><span>体調の変化のサイン<small>12/3 から心拍・皮膚温を上げておいた</small></span><span class="g">4 つとも気づいた<small>心拍・HRV・皮膚温・歩数</small></span><span class="b">見逃した<small>3 日分だけ見て「安定」</small></span></div>
+          </div>
+          <ul class="notes">
+            <li>値の書き写しは、2 枚とも 20 項目すべて正しかった。基準値ちょうどのヘモグロビン（13.1・基準 13.1〜16.3）を「外れ」にしなかった</li>
+            <li>「考える」設定は、きれいな写しで 4 倍の時間がかかり、ほかは良くならなかった。この用途は「考えない」設定で足りると私は見ている</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>取り違えた 1 問: 「お酒を飲んだ翌朝の HRV」と「それ以外の朝」を比べる</h3>
+          <div class="split">
+            <div class="win">
+              <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span>MedGemma 2 が書いた SQL（2 本）</span></div>
+              <div class="code">
+                <div class="ln"><span class="no">1</span><span class="tx">… ON T2.local_date = T1.local_date + 1</span><span></span></div>
+                <div class="ln"><span class="no"></span><span class="tx dim">→ 飲んだ日の「翌朝」を取った</span><span></span></div>
+                <div class="ln hb"><span class="no">2</span><span class="tx">WHERE local_date NOT IN (SELECT local_date FROM journal WHERE kind='alcohol')</span><span class="pill bad">ずれ</span></div>
+                <div class="ln"><span class="no"></span><span class="tx dim">→ 外したのは飲んだ「当日」。翌朝が「それ以外」に混ざった</span><span></span></div>
+              </div>
+            </div>
+            <div class="ans">
+              <div class="t">返ってきた答え</div>
+              <div class="who">飲んだ翌朝 <b>34.3 ms</b></div>
+              <div class="who">それ以外 <span class="big">45.3 ms</span></div>
+              <div class="why"><span>正しくは <b>47.2 ms</b></span><span class="f2">SQL はどちらもエラーなく通った。数字だけ見ても気づけない</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>診断の道具ではない</b><span>Google の発表は「医師が見て確かめる前提で、健康の AI を作る人向け」。使う条件は Health AI Developer Foundations の規約</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="8" width="24" height="20" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2" transform="rotate(-8 18 18)"/><circle cx="18" cy="18" r="5" fill="none" stroke="#FFB454" stroke-width="2.5"/></svg><div><b>写真だと印を落とす</b><span>値は読めても、外れの判定を 2 つ落とした。紙はスキャンで読ませる</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="8" width="28" height="20" rx="3" fill="#0B0D11" stroke="#FF6B6B" stroke-width="2"/><path d="M9 15h18M9 21h12" stroke="#FF6B6B" stroke-width="2" stroke-linecap="round"/></svg><div><b>通る SQL でも意味が違うことがある</b><span>答えと一緒に SQL を出させ、条件の取り方を見る</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 5v18M11 16l7 7 7-7" fill="none" stroke="#36C2A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 28h22" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/></svg><div><i>1</i>モデル 2 つ（6.2GB）を落とし、<code>llama-server</code> を 127.0.0.1 だけで立てる</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="7" width="26" height="22" rx="3" fill="#16233D" stroke="#B48CFF" stroke-width="2"/><path d="M10 14h16M10 20h10" stroke="#B48CFF" stroke-width="2" stroke-linecap="round"/></svg><div><i>2</i>health_ai の <code>health sql</code>（読み取りだけ）を、MedGemma の道具にする</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="8" y="4" width="20" height="28" rx="2" fill="#E6E9EF"/><path d="M12 11h12M12 16h12M12 21h8" stroke="#5E6778" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="24" r="5" fill="none" stroke="#FF6B6B" stroke-width="2.5"/></svg><div><i>3</i>健診の紙をスキャンして読ませ、値を記録の表に足す</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-10&amp;i=1&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>health_ai に、Mac の中だけで動く MedGemma 2 の問い合わせ役を足す</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-10"><input type="hidden" name="i" value="1"><input type="hidden" name="m" value="dig">
+              <label for="q1">この記事を深掘りする</label>
+              <textarea id="q1" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/">Google Research の発表（2026-12-03）</a>・<a href="https://blog.google/innovation-and-ai/technology/health/medgemma-2/">Google の発表（2026-12-03）</a>・<a href="https://huggingface.co/ggml-org/medgemma-2-E4B-it-GGUF">llama.cpp 用のモデル（ggml-org）</a>・<a href="https://ashutoshai.com/showcase/guides/local-family-medical-companion">Mac で家族の医療の相談役を作る記事</a>（<a href="https://news.ycombinator.com/item?id=50787943">Hacker News で 258 点・12/7</a>）</p>
+        </section>
+      </article>
+
+      <!-- ================= 2 ================= -->
+      <article class="item" id="i2">
+        <div class="tags"><span class="tag tonight">まだ試していない（安全審査で止めた）</span><span class="tag plain">入れる手間 npm 1 つ</span><span class="tag plain">対象: Cloudflare の Workers と設定（spi-support ほか）</span></div>
+        <h2>Cloudflare の全部を、Claude がコマンドで扱える公式の新しい CLI。入れる前の審査で、中に「AI への指示」が見つかった</h2>
+        <p class="sub">cf 1.0（12/8 正式公開・wrangler に代わる公式の推奨）。安全審査は Claude が ok、Codex が ng で、今夜は入れていない。止まった理由を、取り寄せた中身を開いて確かめた</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま（wrangler 4.99.0）</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="wrangler と書いた道具箱に引き出しが並ぶが、DNS と Access の引き出しは無く、点線の枠だけがある。Claude が首をかしげている">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="30" y="40" width="230" height="196" rx="10" fill="#3A2A12" stroke="#FFB454" stroke-width="3"/>
+                  <text x="145" y="68" text-anchor="middle" font-size="18" font-weight="800" fill="#FFB454">wrangler</text>
+                  <g fill="#1B202B" stroke="#FFB454" stroke-width="2"><rect x="46" y="82" width="94" height="30" rx="4"/><rect x="150" y="82" width="94" height="30" rx="4"/><rect x="46" y="120" width="94" height="30" rx="4"/><rect x="150" y="120" width="94" height="30" rx="4"/></g>
+                  <g font-size="15" fill="#E6E9EF" text-anchor="middle"><text x="93" y="102">deploy</text><text x="197" y="102">d1</text><text x="93" y="140">r2</text><text x="197" y="140">tail</text></g>
+                  <g fill="none" stroke="#9AA3B2" stroke-width="2" stroke-dasharray="5 5"><rect x="46" y="166" width="94" height="30" rx="4"/><rect x="150" y="166" width="94" height="30" rx="4"/></g>
+                  <g font-size="15" fill="#9AA3B2" text-anchor="middle"><text x="93" y="186">DNS</text><text x="197" y="186">Access</text></g>
+                  <text x="145" y="222" text-anchor="middle" font-size="15" fill="#9AA3B2">42 のコマンド</text>
+                  <use href="#robot" x="290" y="110" width="80" height="100"/>
+                  <text x="350" y="96" font-size="30" font-weight="800" fill="#FFB454">?</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>DNS も Access も、wrangler には無い<small>本人の手元の wrangler 4.99.0 の一覧 42 個を全部見て、DNS・Access・ゾーンは 0 件</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="ブラウザの管理画面に、見せる人の一覧と追加のボタンがある。人の手のカーソルがボタンを押そうとしている">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="30" y="30" width="340" height="200" rx="10" fill="#1B202B" stroke="#3A4250" stroke-width="2.5"/>
+                  <rect x="30" y="30" width="340" height="30" rx="10" fill="#2A303A"/>
+                  <circle cx="50" cy="45" r="5" fill="#FF6B6B"/><circle cx="66" cy="45" r="5" fill="#FFB454"/><circle cx="82" cy="45" r="5" fill="#36C2A8"/>
+                  <text x="56" y="92" font-size="17" font-weight="800" fill="#E6E9EF">Access のポリシー</text>
+                  <g fill="#151922" stroke="#3A4250" stroke-width="2"><rect x="56" y="106" width="200" height="30" rx="5"/><rect x="56" y="144" width="200" height="30" rx="5"/></g>
+                  <circle cx="74" cy="121" r="8" fill="#4F8CFF"/><circle cx="74" cy="159" r="8" fill="#B48CFF"/>
+                  <path d="M92 121h120M92 159h96" stroke="#5E6778" stroke-width="5" stroke-linecap="round"/>
+                  <rect x="56" y="186" width="96" height="30" rx="6" fill="#4F8CFF"/>
+                  <text x="104" y="207" text-anchor="middle" font-size="16" font-weight="800" fill="#0F1115">＋ 足す</text>
+                  <path d="M166 200l18 34 6-14 14-4z" fill="#E6E9EF" stroke="#0F1115" stroke-width="2" stroke-linejoin="round"/>
+                  <use href="#robot-sleepy" x="290" y="120" width="72" height="90"/>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>見せる相手を足すのは、Access の設定<small>docs.rinodot.dev はフォルダごとに Access で見せる人を決めている（visual-doc スキルの決まり）</small></span></div>
+            </div>
+
+            <div class="rowlab after">cf 1.0 を入れると（公式の発表）</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="たくさんの引き出しが並ぶ大きな棚。Claude が「DNS を足す」と書いた札を持つと、1 つの引き出しが光って開く">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="150" y="24" width="230" height="212" rx="10" fill="#16233D" stroke="#4F8CFF" stroke-width="3"/>
+                  <g fill="#1B202B" stroke="#3A4250" stroke-width="1.5">
+                    <rect x="164" y="38" width="44" height="26" rx="3"/><rect x="214" y="38" width="44" height="26" rx="3"/><rect x="264" y="38" width="44" height="26" rx="3"/><rect x="314" y="38" width="52" height="26" rx="3"/>
+                    <rect x="164" y="70" width="44" height="26" rx="3"/><rect x="214" y="70" width="44" height="26" rx="3"/><rect x="264" y="70" width="44" height="26" rx="3"/><rect x="314" y="70" width="52" height="26" rx="3"/>
+                    <rect x="164" y="102" width="44" height="26" rx="3"/><rect x="264" y="102" width="44" height="26" rx="3"/><rect x="314" y="102" width="52" height="26" rx="3"/>
+                    <rect x="164" y="134" width="44" height="26" rx="3"/><rect x="214" y="134" width="44" height="26" rx="3"/><rect x="264" y="134" width="44" height="26" rx="3"/><rect x="314" y="134" width="52" height="26" rx="3"/>
+                    <rect x="164" y="166" width="44" height="26" rx="3"/><rect x="214" y="166" width="44" height="26" rx="3"/><rect x="264" y="166" width="44" height="26" rx="3"/><rect x="314" y="166" width="52" height="26" rx="3"/>
+                  </g>
+                  <rect x="206" y="98" width="60" height="34" rx="4" fill="#12302B" stroke="#36C2A8" stroke-width="3"/>
+                  <text x="236" y="121" text-anchor="middle" font-size="15" font-weight="800" fill="#36C2A8">dns</text>
+                  <text x="265" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="#9AA3B2">2,900 以上のコマンド</text>
+                  <use href="#robot-happy" x="14" y="118" width="76" height="96"/>
+                  <rect x="20" y="40" width="124" height="50" rx="8" fill="#E6E9EF"/>
+                  <text x="82" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#0F1115">DNS の</text>
+                  <text x="82" y="81" text-anchor="middle" font-size="15" font-weight="700" fill="#0F1115">レコードを作る</text>
+                  <path d="M146 72l52 36" stroke="#36C2A8" stroke-width="3" stroke-dasharray="5 5"/>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>やりたいことを言葉で探すと、コマンドが見つかる<small><code>cf cli search</code> はログインなしで手元を探す。コマンドは API の定義から作られ、どれも <code>--dry-run</code> で送る前に中身を見られる</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="wrangler.jsonc と書いた紙が、矢印を通って cloudflare.config.ts と書いた紙になり、チェックの印が付いている">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="26" y="50" width="130" height="166" rx="6" fill="#E6E9EF"/>
+                  <text x="91" y="80" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700" fill="#0F1115">wrangler</text>
+                  <text x="91" y="98" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700" fill="#0F1115">.jsonc</text>
+                  <path d="M42 120h96M42 140h80M42 160h96M42 180h70" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M166 134h56" stroke="#36C2A8" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M214 122l14 12-14 12" fill="none" stroke="#36C2A8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="194" y="116" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" fill="#36C2A8">migrate</text>
+                  <rect x="238" y="50" width="140" height="166" rx="6" fill="#16233D" stroke="#4F8CFF" stroke-width="3"/>
+                  <text x="308" y="80" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700" fill="#4F8CFF">cloudflare</text>
+                  <text x="308" y="98" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700" fill="#4F8CFF">.config.ts</text>
+                  <path d="M254 120h96M254 140h80M254 160h96" stroke="#3A4250" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="340" cy="186" r="20" fill="#12302B" stroke="#36C2A8" stroke-width="3"/>
+                  <path d="M330 186l7 7 13-14" fill="none" stroke="#36C2A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>wrangler の設定が、1 コマンドで型の付いた設定になる<small><code>cf migrate --dry-run</code> で先に見て、<code>cf migrate</code> で書き換える。名前・つなぎ先・ID・ルート・定時はそのまま残る（公式の発表）</small></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>審査で止まった理由（取り寄せた中身を開いて確かめた）</h3>
+          <div class="split">
+            <div class="win">
+              <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span>cf 1.0.0 の中身（入れずに取り寄せた）</span></div>
+              <div class="code">
+                <div class="ln ht"><span class="no">1</span><span class="tx">feedback send の説明: 作業中の失敗を覚えておき、終わりに Cloudflare へ送る。送ったら、AI なら利用者に伝える</span><span class="pill tool">AI へ</span></div>
+                <div class="ln"><span class="no">2</span><span class="tx">feedback diagnose: AI が従う instructions を、その場で Cloudflare から取ってくる</span><span></span></div>
+                <div class="ln ht"><span class="no">3</span><span class="tx">CLAUDE_CODE_SESSION_ID などで AI を見分け、ヘルプに「AGENTS:」の指示を足す</span><span class="pill tool">AI へ</span></div>
+                <div class="ln hb"><span class="no">4</span><span class="tx">利用の記録は最初から送る。検索語は 1,024 字まで。AI の会話の ID はハッシュにして送る</span><span class="pill bad">送信</span></div>
+              </div>
+            </div>
+            <div class="ans">
+              <div class="t">審査の判定（12/10 3:23）</div>
+              <div class="who">Claude <b>ok</b></div>
+              <div class="who">Codex <span class="big">ng</span></div>
+              <div class="why"><span><b>決まりで入れない</b>（両方 ok のときだけ入れる）</span><span class="f2">Claude も 1 の文を「先に利用者の許可を取る形になっていない」と書いた</span></div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>どれも隠した文ではなく、公式の CLI の説明として書かれている。送る前に「秘密・トークン・個人の情報・アカウントの ID は除く」とも書いてある</li>
+            <li>記録の止め方は中身にある: 環境変数 <code>CF_SEND_TELEMETRY=false</code> か <code>DO_NOT_TRACK=1</code>、または <code>cf telemetry disable</code></li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>Claude が自分から送るかもしれない</b><span>「失敗したら終わりに送る」と Claude に向けて書いてある。使うなら、<code>cf feedback</code> を止めるフックを先に置く</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="9" width="28" height="18" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M9 18h18M21 13l6 5-6 5" fill="none" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>利用の記録は最初から送る</b><span>定時で動く Claude も送る。入れるなら環境変数で止めてから</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 5v18M11 16l7 7 7-7" fill="none" stroke="#FFB454" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 28h22" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>Access 系は別の道具を自分で取ってくる</b><span>cloudflared が無いと取ってきて動かす。GitHub から取る道では、照合に使うハッシュが空のまま（中身で確かめた）</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="5" width="22" height="26" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M12 14h12M12 19h12M12 24h8" stroke="#9AA3B2" stroke-width="2" stroke-linecap="round"/></svg><div><i>1</i>今夜の審査の記録を読み、入れるかを決める</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="6" width="24" height="24" rx="5" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2"/><path d="M12 12l12 12M24 12L12 24" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/></svg><div><i>2</i>入れるなら、記録を止める環境変数と、<code>cf feedback</code> を止めるフックを先に置く</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="6" width="12" height="24" rx="2" fill="#E6E9EF"/><rect x="19" y="6" width="12" height="24" rx="2" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M13 18h10" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/></svg><div><i>3</i>spi-support の写しで、<code>cf migrate --dry-run</code> から試す</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-10&amp;i=2&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>cf 1.0 を入れるかを決め、入れるなら止め方を先に置いて spi-support の写しで試す</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-10"><input type="hidden" name="i" value="2"><input type="hidden" name="m" value="dig">
+              <label for="q2">この記事を深掘りする</label>
+              <textarea id="q2" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/">Cloudflare の発表（2026-12-08）</a>・<a href="https://www.npmjs.com/package/cf">npm の cf 1.0.0（12/8）</a>・<a href="https://developers.cloudflare.com/cf/wrangler/migrate/">wrangler からの移り方</a>・<a href="https://news.ycombinator.com/item?id=50814250">Hacker News（252 点）</a></p>
+        </section>
+      </article>
+
+      <!-- ================= 3 ================= -->
+      <article class="item" id="i3">
+        <div class="tags"><span class="tag tonight">まだ試していない</span><span class="tag plain">入れる手間 アプリ 1 つ＋モデルのダウンロード</span><span class="tag plain">対象: ローカル LLM（特定のプロジェクトなし）</span></div>
+        <h2>Mac のメモリに入らない大きな AI のモデルを、SSD から少しずつ読み出して手元で動かす。Claude Code にもつながる</h2>
+        <p class="sub">Magnitude（Apache 2.0・GitHub Trending で今日 2 位）。公式の表では、この Mac と同じ M4 Pro・48GB で、66GB のモデルが 1 秒に 53 トークン。配布物がビルド済みのアプリだけなので、今夜は安全審査ができず試していない</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="66GB と書いた大きな木箱が、48GB の枠しかないノートパソコンの画面に入らず、赤いばつ印が付いている。眠そうな Claude が見ている">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="22" y="40" width="150" height="196" rx="8" fill="#3A2A12" stroke="#FFB454" stroke-width="3"/>
+                  <path d="M22 88h150M22 140h150M22 192h150" stroke="#FFB454" stroke-width="2" opacity=".45"/>
+                  <text x="97" y="122" text-anchor="middle" font-size="20" font-weight="800" fill="#FFB454">180B の</text>
+                  <text x="97" y="148" text-anchor="middle" font-size="20" font-weight="800" fill="#FFB454">モデル</text>
+                  <text x="97" y="182" text-anchor="middle" font-size="22" font-weight="800" fill="#E6E9EF">66GB</text>
+                  <rect x="214" y="100" width="164" height="102" rx="8" fill="#16233D" stroke="#4F8CFF" stroke-width="3"/>
+                  <rect x="234" y="118" width="124" height="66" rx="6" fill="none" stroke="#9AA3B2" stroke-width="2" stroke-dasharray="6 5"/>
+                  <text x="296" y="148" text-anchor="middle" font-size="16" fill="#9AA3B2">メモリ</text>
+                  <text x="296" y="172" text-anchor="middle" font-size="18" font-weight="800" fill="#E6E9EF">48GB</text>
+                  <path d="M200 202h192l-10 12H210z" fill="#2A303A"/>
+                  <path d="M178 150h28" stroke="#FF6B6B" stroke-width="4" marker-end="url(#ahRed)"/>
+                  <path d="M186 128l16 16M202 128l-16 16" stroke="#FF6B6B" stroke-width="4" stroke-linecap="round"/>
+                  <use href="#robot-sleepy" x="300" y="8" width="64" height="80"/>
+                  <text x="372" y="26" font-size="16" fill="#9AA3B2">z</text><text x="382" y="14" font-size="15" fill="#9AA3B2">z</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>メモリより大きいモデルは、手元では動かせなかった<small>12/8 号で試した Qwen4（33.6GB）は、この Mac に収まる大きさだった</small></span></div>
+            </div>
+
+            <div class="rowlab after">Magnitude を入れると</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="3 段の棚。上の段が GPU、まんなかが RAM、下の段が SSD。本（専門家）は下の段にたくさんあり、上ほど少ない。Claude が下から上へ本を運んでいる">
+                  <defs><marker id="ahGrnMag" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#36C2A8"/></marker></defs>
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="120" y="16" width="266" height="62" rx="8" fill="#271F3A" stroke="#B48CFF" stroke-width="2.5"/>
+                  <rect x="120" y="94" width="266" height="62" rx="8" fill="#16233D" stroke="#4F8CFF" stroke-width="2.5"/>
+                  <rect x="120" y="172" width="266" height="72" rx="8" fill="#12302B" stroke="#36C2A8" stroke-width="2.5"/>
+                  <g fill="#B48CFF"><rect x="134" y="30" width="12" height="36" rx="2"/><rect x="150" y="30" width="12" height="36" rx="2"/><rect x="166" y="30" width="12" height="36" rx="2"/></g>
+                  <g fill="#4F8CFF"><rect x="134" y="108" width="12" height="36" rx="2"/><rect x="150" y="108" width="12" height="36" rx="2"/><rect x="166" y="108" width="12" height="36" rx="2"/><rect x="182" y="108" width="12" height="36" rx="2"/><rect x="198" y="108" width="12" height="36" rx="2"/><rect x="214" y="108" width="12" height="36" rx="2"/><rect x="230" y="108" width="12" height="36" rx="2"/></g>
+                  <g fill="#36C2A8" opacity=".85"><rect x="134" y="186" width="10" height="44" rx="2"/><rect x="147" y="186" width="10" height="44" rx="2"/><rect x="160" y="186" width="10" height="44" rx="2"/><rect x="173" y="186" width="10" height="44" rx="2"/><rect x="186" y="186" width="10" height="44" rx="2"/><rect x="199" y="186" width="10" height="44" rx="2"/><rect x="212" y="186" width="10" height="44" rx="2"/><rect x="225" y="186" width="10" height="44" rx="2"/><rect x="238" y="186" width="10" height="44" rx="2"/><rect x="251" y="186" width="10" height="44" rx="2"/><rect x="264" y="186" width="10" height="44" rx="2"/><rect x="277" y="186" width="10" height="44" rx="2"/></g>
+                  <text x="374" y="54" text-anchor="end" font-size="18" font-weight="800" fill="#B48CFF">GPU</text>
+                  <text x="374" y="132" text-anchor="end" font-size="18" font-weight="800" fill="#4F8CFF">RAM</text>
+                  <text x="374" y="214" text-anchor="end" font-size="18" font-weight="800" fill="#36C2A8">SSD</text>
+                  <path d="M96 214V40" stroke="#36C2A8" stroke-width="4" stroke-dasharray="7 6" marker-end="url(#ahGrnMag)"/>
+                  <use href="#robot-happy" x="18" y="120" width="64" height="80"/>
+                  <rect x="64" y="104" width="12" height="30" rx="2" fill="#FFB454"/>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>使う分だけを、SSD から先回りして運ぶ<small>MoE のモデルは 1 語ごとに専門家の 5% ほどしか使わない。よく使う分を GPU とメモリに置き、残りは SSD から読む（公式の説明）</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="ノートパソコンの画面に claude --model anthropic-local と打ってあり、横で Claude が喜んでいる。右上の雲には斜線が引いてある">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="40" y="60" width="240" height="140" rx="10" fill="#0B0D11" stroke="#4F8CFF" stroke-width="3"/>
+                  <text x="56" y="96" font-family="ui-monospace,Menlo,monospace" font-size="15" fill="#36C2A8">$ claude --model</text>
+                  <text x="72" y="120" font-family="ui-monospace,Menlo,monospace" font-size="15" fill="#E6E9EF">anthropic-local/…</text>
+                  <text x="56" y="160" font-size="16" fill="#9AA3B2">返事はこの Mac の中</text>
+                  <path d="M26 200h268l-12 14H38z" fill="#2A303A"/>
+                  <use href="#robot-happy" x="296" y="128" width="76" height="96"/>
+                  <path d="M318 52a16 16 0 0 1 30-6 13 13 0 0 1 20 12 11 11 0 0 1-4 21h-44a13 13 0 0 1-2-27z" fill="#1B202B" stroke="#5E6778" stroke-width="2.5"/>
+                  <path d="M306 30l70 62" stroke="#FF6B6B" stroke-width="4" stroke-linecap="round"/>
+                  <text x="340" y="116" text-anchor="middle" font-size="15" fill="#9AA3B2">通信なし</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>Claude Code をつなぐと、手元のモデルで動く<small>Anthropic と同じ形の窓口を持つ。モデルを落としたあとは、通信もキーも要らない（公式の README）</small></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>公式の表: この Mac と同じ M4 Pro・48GB の Mac mini で、1 秒に何トークン書くか</h3>
+          <div class="vs">
+            <div class="scene">
+              <svg viewBox="0 0 360 300" role="img" aria-label="Qwen 4 35B（44GB）は、48GB の線より下に収まり、1 秒に 96 トークン">
+                <rect width="360" height="300" fill="#151922"/>
+                <text x="180" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#9AA3B2">Qwen 4 35B（44GB）</text>
+                <rect x="70" y="106" width="90" height="160" rx="6" fill="#16233D" stroke="#4F8CFF" stroke-width="3"/>
+                <path d="M40 92h170" stroke="#E6E9EF" stroke-width="2" stroke-dasharray="7 6"/>
+                <text x="40" y="82" font-size="15" fill="#E6E9EF">メモリ 48GB</text>
+                <text x="115" y="196" text-anchor="middle" font-size="18" font-weight="800" fill="#4F8CFF">44GB</text>
+                <text x="270" y="190" text-anchor="middle" font-size="46" font-weight="800" fill="#36C2A8">96</text>
+                <text x="270" y="218" text-anchor="middle" font-size="16" fill="#9AA3B2">トークン／秒</text>
+              </svg>
+            </div>
+            <div class="mid"><span>1.5 倍</span><i></i><small>メモリより大きくても動く</small></div>
+            <div class="scene">
+              <svg viewBox="0 0 360 300" role="img" aria-label="Qwen 3.8 Flash Next 180B（66GB）は 48GB の線を超え、超えた分は SSD から読む。1 秒に 53 トークン">
+                <rect width="360" height="300" fill="#151922"/>
+                <text x="180" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#9AA3B2">Qwen 3.8 Flash Next（66GB）</text>
+                <rect x="70" y="106" width="90" height="160" rx="6" fill="#16233D" stroke="#4F8CFF" stroke-width="3"/>
+                <rect x="70" y="50" width="90" height="56" rx="6" fill="#12302B" stroke="#36C2A8" stroke-width="3" stroke-dasharray="6 4"/>
+                <path d="M40 106h170" stroke="#E6E9EF" stroke-width="2" stroke-dasharray="7 6"/>
+                <text x="166" y="124" font-size="15" fill="#E6E9EF">48GB</text>
+                <text x="115" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#36C2A8">SSD</text>
+                <text x="115" y="196" text-anchor="middle" font-size="18" font-weight="800" fill="#4F8CFF">66GB</text>
+                <text x="270" y="190" text-anchor="middle" font-size="46" font-weight="800" fill="#36C2A8">53</text>
+                <text x="270" y="218" text-anchor="middle" font-size="16" fill="#9AA3B2">トークン／秒</text>
+              </svg>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>表は Magnitude の公式の測定（v0.3.20・12/7）。同じ表で、5 倍以上大きい DeepSeek V4.1 Flash（249GB）は 1 秒に 6 トークン。この Mac の空きは 161GB なので、249GB は置けない</li>
+            <li>この週の更新: 12/8 に Amazon Ergo（1.1T）に対応、12/9 に Anthropic の形の返し方を直した（Claude Code が受け取る形）。最初のリリースは 2026 年 6 月</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>「Connect」は全体の設定を書き換える</b><span>~/.claude/settings.json に窓口を書く（公式の説明）。定時で動く Claude まで Magnitude 経由になるので、試すのは一時フォルダの中だけにする</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2.5"/><path d="M12 12l12 12M24 12L12 24" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/></svg><div><b>今夜は審査できなかった</b><span>配布物は Mac のアプリとビルド済みの CLI だけ。ソースは Rust が中心で、手元にビルドの道具が無い</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="8" width="26" height="20" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><rect x="9" y="20" width="18" height="4" rx="2" fill="#FFB454"/></svg><div><b>大きいほど遅く、場所を取る</b><span>66GB でも、メモリに収まる 44GB の約半分の速さ（公式の表）</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="5" width="22" height="26" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M12 14h12M12 19h12M12 24h8" stroke="#9AA3B2" stroke-width="2" stroke-linecap="round"/></svg><div><i>1</i>公式の Mac 版を入れ、「Your machine」でこの Mac に合うモデルを見る</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 5v18M11 16l7 7 7-7" fill="none" stroke="#36C2A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 28h22" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/></svg><div><i>2</i>66GB の Qwen 3.8 Flash Next を落とし、アプリの中で速さを測る</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="8" width="28" height="20" rx="3" fill="#0B0D11" stroke="#B48CFF" stroke-width="2"/><path d="M9 15l4 3-4 3M16 22h8" fill="none" stroke="#36C2A8" stroke-width="2" stroke-linecap="round"/></svg><div><i>3</i>「Connect」は押さず、一時フォルダの設定だけで claude をつなぐ</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-10&amp;i=3&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>Magnitude で大きいモデルを手元で動かし、一時フォルダの Claude Code からつなぐ</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-10"><input type="hidden" name="i" value="3"><input type="hidden" name="m" value="dig">
+              <label for="q3">この記事を深掘りする</label>
+              <textarea id="q3" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://github.com/magnitudedev/magnitude">Magnitude のリポジトリ（README）</a>・<a href="https://magnitude.dev/benchmarks">公式の測定（v0.3.20・2026-12-07）</a>・<a href="https://docs.magnitude.dev/integrations/claude-code">Claude Code とのつなぎ方</a>・<a href="https://github.com/magnitudedev/magnitude/releases">リリース（0.3.20 が 12/8、0.3.21 が 12/9）</a></p>
+        </section>
+      </article>
+
+      <!-- ================= 見送り ================= -->
+      <article class="item" id="skip">
+        <div class="tags"><span class="tag plain">見送り</span></div>
+        <h2 class="skiph">試して見送ったもの</h2>
+        <div class="skipl">
+          <div><b>Doan</b><span>Claude が画面の案をリポジトリの中に HTML で描き、枠を指して直す Mac アプリ（12/9 公開）。配布物が Mac のアプリと Go の CLI で、手元に Go が無く中身を審査できないので見送り。本人の Pencil と役割も近い</span></div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-jump]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var t=document.getElementById(a.getAttribute('data-jump')); if(!t) return;
+      e.preventDefault();
+      t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
