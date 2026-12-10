@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>テックブリーフ · 2026年12月11日（金）</title>
+<style>
+/* layout: 左に号の目次、右に 1 件ずつ。主役は絵本のようなコマ（ロボットの Claude が登場する場面の絵）。文字はコマの下の 1 行だけ。コマは広い画面で横に並べ、狭い画面で縦に積む */
+:root{
+  --bg:#0F1115; --panel:#151922; --panel2:#1B202B; --line:#2A303A; --line2:#3A4250;
+  --text:#E6E9EF; --muted:#9AA3B2; --dim:#5E6778;
+  --good:#36C2A8; --flow:#4F8CFF; --ai:#B48CFF; --bad:#FF6B6B; --tool:#FFB454;
+  --good-bg:#12302B; --bad-bg:#3A1A1D; --tool-bg:#3A2A12; --ai-bg:#271F3A; --flow-bg:#16233D; --code-bg:#0B0D11;
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,"Cascadia Code",monospace;
+  --wash:#151922; --hair:#2A303A; --soft:#9AA3B2; --grey:#5E6778;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0; color:var(--text); font-family:var(--sans); font-size:18px; line-height:1.8;}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg);}
+a{color:var(--flow)}
+code{font-family:var(--mono); font-size:.88em; background:var(--panel2); border:1px solid var(--line); padding:0 6px; border-radius:5px; color:var(--text); word-break:break-word;}
+:focus-visible{outline:2px solid var(--flow); outline-offset:2px; border-radius:6px;}
+
+.shell{display:grid; grid-template-columns:250px minmax(0,1fr);}
+.side{position:sticky; top:env(safe-area-inset-top,0px); align-self:start; height:100vh; overflow-y:auto; border-right:1px solid var(--line); background:var(--panel); padding-block:22px; padding-left:max(18px,env(safe-area-inset-left,0px)); padding-right:18px;}
+.side h1{font-size:18px; margin:0; letter-spacing:.02em;}
+.side .d{font-size:14px; color:var(--muted); margin:2px 0 18px;}
+.side .grp{font-size:14px; color:var(--dim); letter-spacing:.06em; margin:14px 0 6px;}
+.side a{display:grid; grid-template-columns:20px minmax(0,1fr); gap:6px; padding:7px 8px; border-radius:7px; color:var(--text); text-decoration:none; font-size:15px; line-height:1.55;}
+.side a:hover{background:var(--panel2);}
+.side a b{color:var(--flow); font-weight:700;}
+.side a.skip b{color:var(--dim);}
+.main{min-width:0; padding-block:28px 80px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));}
+.inner{max-width:900px; margin:0 auto; display:grid; gap:18px; min-width:0;}
+.lede{font-size:16px; color:var(--muted); border:1px dashed var(--line2); border-radius:10px; padding:10px 14px;}
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr;}
+  .side{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding-right:max(16px,env(safe-area-inset-right,0px));}
+}
+
+.item{display:grid; gap:14px; padding-top:26px; scroll-margin-top:16px; min-width:0;}
+.item + .item{border-top:1px solid var(--line); margin-top:22px;}
+.tags{display:flex; flex-wrap:wrap; gap:6px;}
+.tag{font-size:14px; font-weight:700; border-radius:999px; padding:1px 10px; border:1px solid;}
+.tag.tried{color:var(--good); border-color:var(--good); background:var(--good-bg);}
+.tag.tonight{color:var(--ai); border-color:var(--ai); background:var(--ai-bg);}
+.tag.plain{color:var(--muted); border-color:var(--line2);}
+.item h2{font-size:clamp(23px,2.8vw,30px); line-height:1.45; margin:0; text-wrap:balance;}
+.item .sub{color:var(--muted); font-size:17px; margin:-6px 0 0;}
+.sec{display:grid; gap:10px; margin-top:12px; min-width:0;}
+.sec h3{font-size:19px; margin:0; text-wrap:balance;}
+.notes{margin:0; padding-left:1.1em; font-size:15px; line-height:1.75; color:var(--muted); display:grid; gap:2px;}
+.notes b{color:var(--text); font-weight:600;}
+
+/* 絵本のコマ */
+.story{display:grid; gap:14px 12px; grid-template-columns:repeat(2,minmax(0,1fr));}
+.story.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:820px){ .story.three{grid-template-columns:1fr;} }
+@media (max-width:640px){ .story{grid-template-columns:1fr;} }
+.rowlab{grid-column:1/-1; font-size:14px; font-weight:800; letter-spacing:.06em; display:flex; align-items:center; gap:10px; margin-top:4px;}
+.rowlab::after{content:""; flex:1; height:1px; background:var(--line2);}
+.rowlab.now{color:var(--bad);} .rowlab.after{color:var(--good);}
+.pnl{display:grid; gap:8px; align-content:start; min-width:0;}
+.scene{border-radius:14px; overflow:hidden; line-height:0; border:1px solid var(--line);}
+.scene svg{display:block; width:100%; height:auto;}
+.cap{display:grid; grid-template-columns:26px minmax(0,1fr); gap:8px; align-items:start; font-size:17px; font-weight:700; line-height:1.55;}
+.cap .no{width:26px; height:26px; border-radius:50%; background:var(--text); color:var(--bg); display:grid; place-items:center; font-size:14px; font-weight:800;}
+.cap small{display:block; font-weight:400; color:var(--muted); font-size:15px; margin-top:2px;}
+
+/* ポスター（2 枚の絵を並べ、間に一言） */
+.vs{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; align-items:center;}
+.vs .scene{background:var(--panel);}
+.vs .mid{display:grid; justify-items:center; gap:2px; font-weight:800; color:var(--good); font-size:22px; line-height:1.3; text-align:center;}
+.vs .mid i{display:block; width:46px; height:4px; border-radius:2px; background:var(--good); position:relative;}
+.vs .mid i::after{content:""; position:absolute; right:-2px; top:-6px; width:12px; height:12px; border-top:4px solid var(--good); border-right:4px solid var(--good); transform:rotate(45deg);}
+.vs .mid small{font-size:15px; color:var(--muted); font-weight:500;}
+.vs .mid.plain{color:var(--muted); font-size:28px;}
+@media (max-width:640px){ .vs{grid-template-columns:1fr;} .vs .mid i{transform:rotate(90deg); margin:10px 0;} }
+
+/* 画面の絵 */
+.split{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:12px;}
+@media (max-width:720px){ .split{grid-template-columns:1fr;} }
+.win{min-width:0; background:var(--code-bg); border:1px solid var(--line2); border-radius:12px; overflow:hidden;}
+.wbar{display:flex; align-items:center; gap:10px; padding:6px 10px; background:var(--panel2); font-size:14px; color:var(--muted);}
+.wbar .dots{display:flex; gap:5px;}
+.wbar .dots i{width:9px; height:9px; border-radius:50%; display:block;}
+.wbar .dots i:nth-child(1){background:var(--bad);} .wbar .dots i:nth-child(2){background:var(--tool);} .wbar .dots i:nth-child(3){background:var(--good);}
+.code{padding:6px 0;}
+.ln{display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:8px; align-items:start; padding:2px 10px; font-family:var(--mono); font-size:14px; line-height:1.65;}
+.ln .no{color:var(--dim); text-align:right;}
+.ln .tx{white-space:pre-wrap; word-break:break-word;}
+.ln.hb{background:var(--bad-bg);} .ln.ht{background:var(--tool-bg);}
+.pill{font-family:var(--sans); font-size:14px; font-weight:700; border-radius:999px; padding:0 9px; color:var(--bg);}
+.pill.bad{background:var(--bad);} .pill.tool{background:var(--tool);}
+.ans{min-width:0; background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:12px 14px; display:grid; gap:8px; align-content:start;}
+.ans .t{font-size:14px; font-weight:700; color:var(--muted); letter-spacing:.04em;}
+.ans .who{display:flex; align-items:center; gap:10px; font-size:16px;}
+.ans .big{font-size:24px; font-weight:800; color:var(--bad);}
+.ans .why{border-top:1px solid var(--line2); padding-top:8px; display:grid; gap:4px; font-size:16px;}
+.ans .why b{color:var(--tool);}
+.ans .why span.f{color:var(--bad); font-weight:700;}
+.mono{font-family:var(--mono); font-size:14px;}
+.ans .f2{font-size:14px; color:var(--muted);}
+
+/* 絵文字の代わりの小さな絵 */
+.ico{width:34px; height:34px; flex:0 0 34px; display:block;}
+.warns{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+@media (max-width:760px){ .warns{grid-template-columns:1fr;} }
+.warn{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.55; min-width:0;}
+.warn b{display:block;}
+.warn span{color:var(--muted); font-size:15px;}
+
+.steps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+.st{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.6; min-width:0;}
+.st > div{min-width:0;}
+.st i{display:block; font-style:normal; font-weight:800; color:var(--flow); font-size:14px; letter-spacing:.06em;}
+@media (max-width:760px){ .steps{grid-template-columns:1fr;} }
+.ask{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; background:var(--flow-bg); border:1px solid var(--flow); border-radius:12px; padding:10px 12px;}
+.ask .q{font-size:16px; line-height:1.65; min-width:0; word-break:break-word;}
+.ask .q small{display:block; color:var(--muted); font-size:14px; letter-spacing:.06em;}
+.ask button{font:inherit; font-size:14px; font-weight:700; color:var(--bg); background:var(--flow); border:none; border-radius:7px; padding:5px 14px; cursor:pointer; white-space:nowrap;}
+@media (max-width:520px){ .ask{grid-template-columns:1fr;} .ask button{justify-self:start;} }
+.src{font-size:15px; color:var(--muted); margin:0;}
+.src a{color:var(--muted);}
+
+.skipl{display:grid; gap:8px;}
+.skipl div{display:grid; grid-template-columns:minmax(0,230px) minmax(0,1fr); gap:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:var(--panel);}
+.skipl b{font-weight:600;}
+.skipl span{color:var(--muted);}
+@media (max-width:560px){ .skipl div{grid-template-columns:1fr; gap:2px;} }
+.bnav .wrap{max-width:1150px; margin:0 auto; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));}
+.go{display:grid; gap:10px;}
+.gobtn{display:grid; gap:2px; text-decoration:none; background:var(--good); color:var(--bg); border-radius:12px; padding:12px 14px; font-weight:800; font-size:17px;}
+.gobtn small{font-weight:600; font-size:15px; opacity:.85;}
+form.dig{display:grid; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px;}
+form.dig label{font-size:15px; font-weight:800; letter-spacing:.04em; color:var(--muted);}
+form.dig textarea{width:100%; min-height:70px; border-radius:10px; border:1px solid var(--line2); background:var(--panel2); color:var(--text); font:inherit; font-size:16px; padding:8px 10px;}
+form.dig button{justify-self:end; font:inherit; font-weight:800; font-size:16px; border:none; border-radius:10px; padding:8px 16px; background:var(--flow); color:var(--bg); cursor:pointer;}
+form.dig small{color:var(--muted); font-size:15px;}
+nav.bnav{font-size:14px;}
+/* 試した結果の判定の行（問いごとに 2 通りを並べる） */
+.judge{display:grid; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel);}
+.judge .jh,.judge .jr{display:grid; grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr)); gap:8px; align-items:center; padding:8px 12px; font-size:16px; line-height:1.5;}
+.judge .jh{background:var(--panel2); color:var(--muted); font-size:14px; font-weight:700;}
+.judge .jr + .jr{border-top:1px solid var(--line);}
+.judge .jr span:not(:first-child),.judge .jh span:not(:first-child){text-align:center; font-weight:800;}
+.judge .jr span small{display:block; font-weight:500; color:var(--muted); font-size:14px;}
+.judge .g{color:var(--good);} .judge .m{color:var(--tool);} .judge .b{color:var(--bad);}
+@media (max-width:520px){ .judge .jh,.judge .jr{font-size:15px; padding:8px 10px; gap:6px;} .judge .jr span small{font-size:13px;} }
+.split{align-items:start;}
+.ln .tx.dim{color:var(--muted);}
+.scene.solo{max-width:560px; justify-self:center; width:100%; background:var(--panel);}
+/* 試した結果の実物（動画） */
+.film{display:grid; grid-template-columns:minmax(0,250px) minmax(0,1fr); gap:14px; align-items:start;}
+.film video{width:100%; height:auto; border-radius:14px; border:1px solid var(--line); background:#000; display:block;}
+@media (max-width:640px){ .film{grid-template-columns:1fr;} .film video{max-width:280px; justify-self:center;} }
+@media (max-width:640px){ .vs .mid i{margin:20px 0;} }
+/*BNAVCSS*/
+  .bnav{background:var(--wash); border-bottom:1px solid var(--hair); font-size:14px;}
+  .bnav .wrap{display:flex; justify-content:space-between; padding-top:10px; padding-bottom:10px;}
+  .bnav a{color:var(--soft); text-decoration:none;}
+  .bnav a:hover{text-decoration:underline;}
+  .bnav .dis{color:var(--grey);}
+</style>
+</head>
+<body>
+<!--BNAV START--><nav class="bnav"><div class="wrap"><a href="2026-12-10.html">← 12/10（木）</a><a href="../index.html">一覧</a><span class="dis" id="bnext">最新号</span></div></nav><script>(function(){var s=document.getElementById("bnext");if(!s)return;var m=location.pathname.match(/(\d{4}-\d{2}-\d{2})\.html$/);if(!m)return;var d=m[1];fetch("../manifests/index.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(ix){var n=(ix.days||[]).filter(function(x){return x>d}).sort()[0];if(!n)return null;return fetch("../manifests/"+n+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})}).then(function(e){if(!e)return;var p=e.date.split("-");var a=document.createElement("a");a.href=e.file;a.textContent=(+p[1])+"/"+(+p[2])+"（"+e.weekday+"）→";s.replaceWith(a)}).catch(function(){})})();</script><!--BNAV END-->
+
+<!-- 絵の部品（ロボットの Claude 3 つの顔・矢じり） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robot" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#FFB454"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <circle cx="31" cy="36" r="4.2" fill="#F4F1FF"/>
+      <circle cx="49" cy="36" r="4.2" fill="#F4F1FF"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#36C2A8"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="robot-sleepy" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#5E6778"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <path d="M26 37h9M45 37h9" stroke="#F4F1FF" stroke-width="3" stroke-linecap="round"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#5E6778"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="robot-happy" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#36C2A8"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <path d="M26 39q5-8 10 0M44 39q5-8 10 0" stroke="#F4F1FF" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="44" width="9" height="22" rx="4.5" fill="#8E6CD9" transform="rotate(-30 66 55)"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#36C2A8"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <marker id="ahRed" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF6B6B"/></marker>
+  </defs>
+</svg>
+
+<div class="shell">
+  <aside class="side">
+    <h1>テックブリーフ</h1>
+    <div class="d">2026-12-11（金） · 2 件</div>
+    <div class="grp">今日の 2 件</div>
+    <a href="#i1" data-jump="i1"><b>1</b><span>表に無い持ち物の名前にも、端末の中の AI が絵の候補を出す</span></a>
+    <a href="#i2" data-jump="i2"><b>2</b><span>Claude Code が、Cloudflare の手順で自分のアプリを監査する</span></a>
+    <div class="grp">見送り</div>
+    <a href="#skip" data-jump="skip" class="skip"><b>–</b><span>安全審査などで見送ったもの</span></a>
+  </aside>
+
+  <main class="main">
+    <div class="inner">
+      <div class="lede">今夜は 2 件。試そうとした 3 本とも、入れる前の審査で Codex が止めた。1 件目は、止めた MediaPipe の代わりに同じ系統のモデルを手元の llama.cpp で動かして試した。2 件目は、止めた理由をコードで確かめた</div>
+
+      <!-- ================= 1 ================= -->
+      <article class="item" id="i1">
+        <div class="tags"><span class="tag tried">手元で試した（本体は審査で止め、同じ系統のモデルで）</span><span class="tag plain">入れる手間 モデル 334MB を落とすだけ（llama.cpp は入っている）</span><span class="tag plain">対象: もちものちょう</span></div>
+        <h2>持ち物の名前が言葉の表に無くても、端末の中の小さな AI が絵の候補を出す。もちものちょうで「絵なし」になる 44 個のうち 28 個を 1 番目で当てた</h2>
+        <p class="sub">Google が 12/8 に、端末の中で「はい／いいえ・どれ・何点」を確率つきで返す判断モデル（MediaPipe Decision Maker）を Flutter からも使えるようにした。本体は審査で止めたので、対応表にある EmbeddingGemma 300M を手元で動かし、今の言葉の表を例にして試した</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="うわばきと書いた名札が、言葉の帳面の「うわばき」の行と線でつながり、上履きの絵が付いている">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="24" y="96" width="104" height="50" rx="10" fill="#E6E9EF"/>
+                  <text x="76" y="128" text-anchor="middle" font-size="18" font-weight="800" fill="#0F1115">うわばき</text>
+                  <rect x="152" y="40" width="110" height="170" rx="8" fill="#16233D" stroke="#4F8CFF" stroke-width="3"/>
+                  <text x="207" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#4F8CFF">言葉の表</text>
+                  <g fill="#2A303A"><rect x="166" y="80" width="82" height="16" rx="3"/><rect x="166" y="104" width="82" height="16" rx="3"/><rect x="166" y="152" width="82" height="16" rx="3"/><rect x="166" y="176" width="82" height="16" rx="3"/></g>
+                  <rect x="166" y="128" width="82" height="16" rx="3" fill="#36C2A8"/>
+                  <path d="M128 121h36" stroke="#36C2A8" stroke-width="4" stroke-dasharray="6 5"/>
+                  <path d="M250 136h30" stroke="#36C2A8" stroke-width="4"/>
+                  <rect x="286" y="84" width="96" height="96" rx="14" fill="#12302B" stroke="#36C2A8" stroke-width="3"/>
+                  <path d="M304 150q0-26 20-30l14 4q4 12 22 14 8 2 8 12z" fill="#E6E9EF" stroke="#9AA3B2" stroke-width="2"/>
+                  <path d="M304 150h64" stroke="#4F8CFF" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>名前に表の言葉が入っていれば、その絵が付く<small>11/12 に本人が決めた「絵の決め方は単語で自動（AI は使わない）」。絵 119 点・言葉 423 個</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="ランドセル・ニット帽・レギンスの名札の横の絵の枠は空っぽ。筆箱の名札には箱の絵が付いていて赤いばつ">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <g>
+                    <rect x="20" y="26" width="120" height="40" rx="8" fill="#E6E9EF"/><text x="80" y="52" text-anchor="middle" font-size="17" font-weight="800" fill="#0F1115">ランドセル</text>
+                    <rect x="150" y="22" width="48" height="48" rx="10" fill="none" stroke="#5E6778" stroke-width="2.5" stroke-dasharray="5 5"/><text x="174" y="53" text-anchor="middle" font-size="20" font-weight="800" fill="#5E6778">?</text>
+                    <rect x="20" y="86" width="120" height="40" rx="8" fill="#E6E9EF"/><text x="80" y="112" text-anchor="middle" font-size="17" font-weight="800" fill="#0F1115">ニット帽</text>
+                    <rect x="150" y="82" width="48" height="48" rx="10" fill="none" stroke="#5E6778" stroke-width="2.5" stroke-dasharray="5 5"/><text x="174" y="113" text-anchor="middle" font-size="20" font-weight="800" fill="#5E6778">?</text>
+                    <rect x="20" y="146" width="120" height="40" rx="8" fill="#E6E9EF"/><text x="80" y="172" text-anchor="middle" font-size="17" font-weight="800" fill="#0F1115">レギンス</text>
+                    <rect x="150" y="142" width="48" height="48" rx="10" fill="none" stroke="#5E6778" stroke-width="2.5" stroke-dasharray="5 5"/><text x="174" y="173" text-anchor="middle" font-size="20" font-weight="800" fill="#5E6778">?</text>
+                  </g>
+                  <rect x="226" y="86" width="96" height="40" rx="8" fill="#E6E9EF"/><text x="274" y="112" text-anchor="middle" font-size="17" font-weight="800" fill="#0F1115">筆箱</text>
+                  <rect x="332" y="82" width="48" height="48" rx="10" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2.5"/>
+                  <rect x="342" y="100" width="28" height="20" rx="2" fill="#FFB454"/><rect x="339" y="94" width="34" height="8" rx="2" fill="#E8A040"/>
+                  <path d="M336 86l40 40M376 86l-40 40" stroke="#FF6B6B" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+                  <text x="356" y="152" text-anchor="middle" font-size="15" fill="#FF6B6B">はこ</text>
+                  <text x="200" y="232" text-anchor="middle" font-size="16" fill="#9AA3B2">49 個の名前で、46 個が絵なし</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>表に無い言い方は「絵なし」。別の絵になる名前もある<small>私が作った 49 個の名前を、今の当て方（item_illust_match.dart）にそのままかけた。筆箱は「はこ」、上履き袋は「うわばき」になった</small></span></div>
+            </div>
+
+            <div class="rowlab after">端末の中の判断モデルに聞くと</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="スマホの中のロボットが、ランドセルの名札を見て、リュック・手さげ・巾着の 3 本の棒を伸ばしている。リュックの棒がいちばん長い">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="20" y="22" width="132" height="220" rx="20" fill="#0B0D11" stroke="#9AA3B2" stroke-width="3"/>
+                  <rect x="64" y="30" width="44" height="6" rx="3" fill="#2A303A"/>
+                  <use href="#robot" x="46" y="120" width="80" height="100"/>
+                  <rect x="34" y="56" width="104" height="36" rx="8" fill="#E6E9EF"/><text x="86" y="80" text-anchor="middle" font-size="16" font-weight="800" fill="#0F1115">ランドセル</text>
+                  <text x="176" y="70" font-size="15" fill="#E6E9EF">リュック</text>
+                  <rect x="176" y="80" width="190" height="18" rx="9" fill="#36C2A8"/>
+                  <text x="176" y="128" font-size="15" fill="#9AA3B2">手さげバッグ</text>
+                  <rect x="176" y="138" width="120" height="18" rx="9" fill="#5E6778"/>
+                  <text x="176" y="186" font-size="15" fill="#9AA3B2">巾着袋</text>
+                  <rect x="176" y="196" width="80" height="18" rx="9" fill="#5E6778"/>
+                  <text x="290" y="236" text-anchor="middle" font-size="15" fill="#9AA3B2">ネットに出さない</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>表の言葉を例にして、いちばん近い絵を選ぶ<small>判断モデルは例から小さな分類器を作る（公式の説明）。私の試しは、絵ごとの平均に近い絵を採る、より単純なやり方</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="絵をえらぶ画面のいちばん上に、AI の候補として 3 つの絵が並び、リュックの絵に緑の印。下には灰色の絵の一覧">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="70" y="14" width="260" height="234" rx="18" fill="#0B0D11" stroke="#9AA3B2" stroke-width="3"/>
+                  <text x="200" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#E6E9EF">絵をえらぶ</text>
+                  <text x="88" y="72" font-size="15" font-weight="700" fill="#36C2A8">候補</text>
+                  <rect x="88" y="82" width="68" height="68" rx="12" fill="#12302B" stroke="#36C2A8" stroke-width="3"/>
+                  <path d="M104 98h36a6 6 0 0 1 6 6v36h-48v-36a6 6 0 0 1 6-6z" fill="#FF6B6B"/><path d="M104 98q18-14 36 0" fill="none" stroke="#E6E9EF" stroke-width="3"/><rect x="112" y="116" width="20" height="10" rx="3" fill="#FFB454"/>
+                  <rect x="166" y="82" width="68" height="68" rx="12" fill="#1B202B" stroke="#3A4250" stroke-width="2"/>
+                  <path d="M184 106h32l4 34h-40z" fill="#4F8CFF"/><path d="M190 106q10-14 20 0" fill="none" stroke="#9AA3B2" stroke-width="3"/>
+                  <rect x="244" y="82" width="68" height="68" rx="12" fill="#1B202B" stroke="#3A4250" stroke-width="2"/>
+                  <path d="M262 104q16 10 32 0l-4 36h-24z" fill="#B48CFF"/><path d="M262 104q16 -6 32 0" fill="none" stroke="#E6E9EF" stroke-width="3"/>
+                  <g fill="#1B202B"><rect x="88" y="166" width="46" height="46" rx="9"/><rect x="142" y="166" width="46" height="46" rx="9"/><rect x="196" y="166" width="46" height="46" rx="9"/><rect x="250" y="166" width="46" height="46" rx="9"/></g>
+                  <text x="200" y="236" text-anchor="middle" font-size="15" fill="#5E6778">ほかの 116 点</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>決めてしまわず、絵をえらぶ画面の上に候補を 3 つ出す<small>答えの無い名前（ベビーカーなど）にも何かの絵を出すので、自動では付けない</small></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>表で絵なしの 44 個のうち 28 個を 1 番目で当て、1 つの名前は 5 ミリ秒だった</h3>
+          <div class="vs">
+            <div class="scene">
+              <svg viewBox="0 0 400 240" role="img" aria-label="44 個の四角のうち 28 個が緑に塗られている">
+                <rect width="400" height="240" fill="#151922"/>
+                <text x="200" y="32" text-anchor="middle" font-size="16" fill="#9AA3B2">今の表で「絵なし」の 44 個</text>
+                <g>
+                  <!-- 11 列 × 4 段。左から 28 個が緑 -->
+                  <g fill="#36C2A8">
+                    <rect x="35" y="48" width="24" height="24" rx="5"/><rect x="65" y="48" width="24" height="24" rx="5"/><rect x="95" y="48" width="24" height="24" rx="5"/><rect x="125" y="48" width="24" height="24" rx="5"/><rect x="155" y="48" width="24" height="24" rx="5"/><rect x="185" y="48" width="24" height="24" rx="5"/><rect x="215" y="48" width="24" height="24" rx="5"/><rect x="245" y="48" width="24" height="24" rx="5"/><rect x="275" y="48" width="24" height="24" rx="5"/><rect x="305" y="48" width="24" height="24" rx="5"/><rect x="335" y="48" width="24" height="24" rx="5"/>
+                    <rect x="35" y="78" width="24" height="24" rx="5"/><rect x="65" y="78" width="24" height="24" rx="5"/><rect x="95" y="78" width="24" height="24" rx="5"/><rect x="125" y="78" width="24" height="24" rx="5"/><rect x="155" y="78" width="24" height="24" rx="5"/><rect x="185" y="78" width="24" height="24" rx="5"/><rect x="215" y="78" width="24" height="24" rx="5"/><rect x="245" y="78" width="24" height="24" rx="5"/><rect x="275" y="78" width="24" height="24" rx="5"/><rect x="305" y="78" width="24" height="24" rx="5"/><rect x="335" y="78" width="24" height="24" rx="5"/>
+                    <rect x="35" y="108" width="24" height="24" rx="5"/><rect x="65" y="108" width="24" height="24" rx="5"/><rect x="95" y="108" width="24" height="24" rx="5"/><rect x="125" y="108" width="24" height="24" rx="5"/><rect x="155" y="108" width="24" height="24" rx="5"/><rect x="185" y="108" width="24" height="24" rx="5"/>
+                  </g>
+                  <g fill="#2A303A">
+                    <rect x="215" y="108" width="24" height="24" rx="5"/><rect x="245" y="108" width="24" height="24" rx="5"/><rect x="275" y="108" width="24" height="24" rx="5"/><rect x="305" y="108" width="24" height="24" rx="5"/><rect x="335" y="108" width="24" height="24" rx="5"/>
+                    <rect x="35" y="138" width="24" height="24" rx="5"/><rect x="65" y="138" width="24" height="24" rx="5"/><rect x="95" y="138" width="24" height="24" rx="5"/><rect x="125" y="138" width="24" height="24" rx="5"/><rect x="155" y="138" width="24" height="24" rx="5"/><rect x="185" y="138" width="24" height="24" rx="5"/><rect x="215" y="138" width="24" height="24" rx="5"/><rect x="245" y="138" width="24" height="24" rx="5"/><rect x="275" y="138" width="24" height="24" rx="5"/><rect x="305" y="138" width="24" height="24" rx="5"/><rect x="335" y="138" width="24" height="24" rx="5"/>
+                  </g>
+                </g>
+                <text x="200" y="212" text-anchor="middle" font-size="34" font-weight="800" fill="#36C2A8">28 個</text>
+                <text x="200" y="232" text-anchor="middle" font-size="15" fill="#9AA3B2">1 番目の候補が正解（正解は私が決めた）</text>
+              </svg>
+            </div>
+            <div class="mid plain">／</div>
+            <div class="scene">
+              <svg viewBox="0 0 400 240" role="img" aria-label="ストップウォッチに 5 ミリ秒と書いてある">
+                <rect width="400" height="240" fill="#151922"/>
+                <text x="200" y="32" text-anchor="middle" font-size="16" fill="#9AA3B2">名前 1 つにかかる時間</text>
+                <rect x="186" y="46" width="28" height="14" rx="4" fill="#9AA3B2"/>
+                <circle cx="200" cy="128" r="64" fill="#16233D" stroke="#4F8CFF" stroke-width="6"/>
+                <path d="M200 128V80" stroke="#FFB454" stroke-width="6" stroke-linecap="round"/>
+                <path d="M200 128l6-1" stroke="#FFB454" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="200" cy="128" r="6" fill="#FFB454"/>
+                <text x="200" y="152" text-anchor="middle" font-size="30" font-weight="800" fill="#E6E9EF">5 ms</text>
+                <text x="200" y="222" text-anchor="middle" font-size="15" fill="#9AA3B2">中央値・Mac（M4 Pro）・EmbeddingGemma 300M</text>
+              </svg>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>答えのある 47 個で、1 番目で 30 個・上位 3 つまでで 38 個。名前 49 個と正解の組は私が作った（保育園の持ち物でよく見る、表に無い言い方）</li>
+            <li>答えの無い名前（ヘアゴム・ベビーカー）にも、正解した名前の一部（保湿クリーム）より高い近さで何かの絵を出した。近さで「絵なし」に切ることはできなかった</li>
+            <li>判断モデルの公式の数字は、1 回の計算で採点するので、文章を作って答えるやり方より 3.8〜5.5 倍速い（ブログ）。写真が決まりを満たすかを採点し、全部通ったら自動で撮る Photo Check という見本もある</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>表で当たらない名前と、表が別の絵にした名前を、AI はこう選んだ</h3>
+          <div class="judge">
+            <div class="jh"><span>持ち物の名前</span><span>今の表</span><span>AI の 1 番目</span></div>
+            <div class="jr"><span>ランドセル</span><span class="m">絵なし</span><span class="g">リュック ✓</span></div>
+            <div class="jr"><span>ニット帽</span><span class="m">絵なし</span><span class="g">カラー帽子 ✓</span></div>
+            <div class="jr"><span>解熱剤</span><span class="m">絵なし</span><span class="g">おくすり ✓</span></div>
+            <div class="jr"><span>筆箱</span><span class="b">はこ ✕</span><span class="g">えんぴつ ✓</span></div>
+            <div class="jr"><span>上履き袋</span><span class="b">うわばき ✕</span><span class="g">手さげバッグ ✓</span></div>
+            <div class="jr"><span>寝袋</span><span class="m">絵なし</span><span class="b">パジャマ ✕<small>2 番目にタオルケット</small></span></div>
+            <div class="jr"><span>レギンス</span><span class="m">絵なし</span><span class="b">マスク ✕<small>2 番目も肌着</small></span></div>
+            <div class="jr"><span>ベビーカー<small>答えの無い名前</small></span><span class="m">絵なし</span><span class="b">ほにゅうびん</span></div>
+          </div>
+          <ul class="notes">
+            <li>今の表の結果は、もちものちょうの <code>item_illust_match.dart</code>（main の c5693cf）を一時フォルダに写し、Dart でそのまま動かしたもの</li>
+            <li>AI は表で当たらないときだけ聞く使い方なら、今の表が当てている名前は変わらない</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>MediaPipe の本体は、使うと利用状況を Google に送る作りで、入れる前の審査で止めた</h3>
+          <div class="win">
+            <div class="wbar"><div class="dots"><i></i><i></i><i></i></div><span>mediapipe 1.3.0（Python・macOS arm64）を取り寄せて開いた</span></div>
+            <div class="code">
+              <div class="ln hb"><span class="no"></span><span class="tx">https://play.googleapis.com/log</span><span class="pill bad">送り先</span></div>
+              <div class="ln"><span class="no"></span><span class="tx dim">tasks/c/libmediapipe.dylib（106MB）の中の文字列。使ったときの記録をここへ送る</span><span></span></div>
+              <div class="ln ht"><span class="no">507</span><span class="tx"># host version and CA bundle path used for usage logging …</span><span class="pill tool">利用の記録</span></div>
+              <div class="ln"><span class="no"></span><span class="tx dim">tasks/python/decision/decision_maker.py のコメント。止める設定は Python の API に見当たらない（Codex の指摘）</span><span></span></div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>審査の結果は Claude が ok、Codex が ng。Codex は送る中身に入力の文や画像は見つけていないが、推論に要らない外への送信で、止める手段が無いとした</li>
+            <li>試しに使った llama.cpp は、もとから Mac に入っていた Homebrew の 0.5.0。127.0.0.1 だけで動かし、終わったら止めた。EmbeddingGemma 2 は、この版が形に対応しておらず読めなかった</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>11/12 の決めごととぶつかる</b><span>「絵の決め方は単語で自動（AI は使わない）」と決めた所。使うなら、表で当たらないときの候補だけにする</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2.5"/><path d="M12 12l12 12M24 12L12 24" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/></svg><div><b>答えの無い名前にも何かを出す</b><span>ベビーカーにほにゅうびん。自動で付けると、絵なしより悪くなる</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="8" width="26" height="20" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M11 18h14" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/></svg><div><b>Flutter の版は確かめていない</b><span>送る作りを見たのは Python の版。Flutter の mediapipe_decision 0.6.1 は審査していない</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="5" width="22" height="26" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M12 14h12M12 19h12M12 24h8" stroke="#9AA3B2" stroke-width="2" stroke-linecap="round"/></svg><div><i>1</i>11/12 の決めごと（AI は使わない）を、候補を出すだけなら変えてよいか決める</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="#FFB454" stroke-width="3"/><path d="M23 23l8 8" stroke="#FFB454" stroke-width="3.5" stroke-linecap="round"/></svg><div><i>2</i><code>mediapipe_decision</code> 0.6.1 を審査にかけ、利用の記録を止められるかを確かめる</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="9" y="3" width="18" height="30" rx="4" fill="#0B0D11" stroke="#B48CFF" stroke-width="2"/><rect x="12" y="9" width="12" height="6" rx="2" fill="#36C2A8"/></svg><div><i>3</i>試しの版だけで、絵をえらぶ画面の上に候補を 3 つ出し、自分のスマホで触る</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-11&amp;i=1&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>もちものちょうの写しで、表に無い名前に絵の候補を出す試作を作る</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-11"><input type="hidden" name="i" value="1"><input type="hidden" name="m" value="dig">
+              <label for="q1">この記事を深掘りする</label>
+              <textarea id="q1" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://developers.googleblog.com/on-device-structured-decisions-in-google-ai-edge-gallery/">Google Developers Blog（2026-12-08）</a>・<a href="https://developers.google.com/edge/mediapipe/solutions/decision/decision_maker">MediaPipe Decision Maker の説明（対応モデルの表）</a>・<a href="https://pub.dev/packages/mediapipe_decision">pub.dev の mediapipe_decision</a>・<a href="https://huggingface.co/ggml-org/embeddinggemma-300M-GGUF">EmbeddingGemma 300M の GGUF</a></p>
+        </section>
+      </article>
+
+      <!-- ================= 2 ================= -->
+      <article class="item" id="i2">
+        <div class="tags"><span class="tag tonight">まだ試していない（入れる前の審査で止めた）</span><span class="tag plain">入れる手間 フォルダを 1 つ写すだけ（Node と git）</span><span class="tag plain">対象: もちものちょう</span></div>
+        <h2>Claude Code が、自分のアプリを Cloudflare のセキュリティ担当と同じ手順で監査する。見つけた穴は、別の役が元のコードまで戻って確かめてから返る</h2>
+        <p class="sub">Cloudflare が 12/9 に作り直して公開したスキル（security-audit）。手元の写しで回すつもりだったが、入れる前の審査で Codex が止めたので、止めた理由をコードで確かめた</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いまの点検</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="ロボットが 1 人で、変更の紙 1 枚だけを虫めがねで見ている。後ろの大きな棚の書類は見ていない">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="230" y="40" width="150" height="190" rx="8" fill="#1B202B" stroke="#3A4250" stroke-width="2"/>
+                  <g fill="#2A303A"><rect x="244" y="56" width="122" height="22" rx="3"/><rect x="244" y="86" width="122" height="22" rx="3"/><rect x="244" y="116" width="122" height="22" rx="3"/><rect x="244" y="146" width="122" height="22" rx="3"/><rect x="244" y="176" width="122" height="22" rx="3"/></g>
+                  <text x="305" y="220" text-anchor="middle" font-size="15" fill="#5E6778">ほかのファイル</text>
+                  <rect x="118" y="66" width="86" height="110" rx="5" fill="#E6E9EF"/>
+                  <path d="M130 88h62M130 104h62M130 120h40" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M130 140h62" stroke="#36C2A8" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M130 156h44" stroke="#FF6B6B" stroke-width="5" stroke-linecap="round"/>
+                  <text x="161" y="196" text-anchor="middle" font-size="15" fill="#9AA3B2">変えた所</text>
+                  <use href="#robot" x="20" y="110" width="80" height="100"/>
+                  <circle cx="112" cy="118" r="20" fill="none" stroke="#FFB454" stroke-width="5"/>
+                  <path d="M98 132l-12 12" stroke="#FFB454" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>push の前に、変えた所を 1 人が読む<small>本人の ship と codex-review。ふつうのレビューで、守りの穴を探す専門の手順ではない</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="家の正面の扉には鍵がかかっているが、裏の窓が開いていて、そこから細い道がつながっている">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <path d="M60 120L170 50l110 70v110H60z" fill="#16233D" stroke="#4F8CFF" stroke-width="3" stroke-linejoin="round"/>
+                  <rect x="146" y="160" width="48" height="70" rx="4" fill="#0F1115" stroke="#4F8CFF" stroke-width="3"/>
+                  <rect x="158" y="186" width="24" height="20" rx="4" fill="#FFB454"/>
+                  <path d="M162 186v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#FFB454" stroke-width="4"/>
+                  <rect x="226" y="128" width="40" height="36" rx="3" fill="#0F1115" stroke="#FF6B6B" stroke-width="3"/>
+                  <path d="M226 128l18 10v32l-18-6z" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2.5"/>
+                  <path d="M266 150q50 10 80 50" fill="none" stroke="#FF6B6B" stroke-width="4" stroke-dasharray="7 6"/>
+                  <circle cx="352" cy="210" r="14" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="3"/>
+                  <text x="352" y="216" text-anchor="middle" font-size="16" font-weight="800" fill="#FF6B6B">?</text>
+                  <text x="120" y="38" text-anchor="middle" font-size="15" fill="#9AA3B2">正面の確かめはある</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>穴は「あるべき確かめが無い所」に出る<small>Cloudflare の記事は、そこにある処理をたどる読みと、無いチェックを探す読みの 2 回を分けている</small></span></div>
+            </div>
+
+            <div class="rowlab after">このスキルで全体を監査すると</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="コードの束が 4 つの小さな束に分けられ、それぞれの前に虫めがねを持ったロボットが 1 人ずついる">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <g>
+                    <rect x="22" y="30" width="78" height="64" rx="6" fill="#16233D" stroke="#4F8CFF" stroke-width="2.5"/>
+                    <rect x="116" y="30" width="78" height="64" rx="6" fill="#16233D" stroke="#4F8CFF" stroke-width="2.5"/>
+                    <rect x="210" y="30" width="78" height="64" rx="6" fill="#16233D" stroke="#4F8CFF" stroke-width="2.5"/>
+                    <rect x="304" y="30" width="78" height="64" rx="6" fill="#16233D" stroke="#4F8CFF" stroke-width="2.5"/>
+                  </g>
+                  <g stroke="#9AA3B2" stroke-width="3" stroke-linecap="round">
+                    <path d="M36 50h50M36 64h50M36 78h34"/><path d="M130 50h50M130 64h50M130 78h34"/><path d="M224 50h50M224 64h50M224 78h34"/><path d="M318 50h50M318 64h50M318 78h34"/>
+                  </g>
+                  <use href="#robot" x="30" y="120" width="62" height="78"/>
+                  <use href="#robot" x="124" y="120" width="62" height="78"/>
+                  <use href="#robot" x="218" y="120" width="62" height="78"/>
+                  <use href="#robot" x="312" y="120" width="62" height="78"/>
+                  <g fill="none" stroke="#FFB454" stroke-width="4"><circle cx="61" cy="108" r="10"/><circle cx="155" cy="108" r="10"/><circle cx="249" cy="108" r="10"/><circle cx="343" cy="108" r="10"/></g>
+                  <text x="200" y="232" text-anchor="middle" font-size="16" fill="#9AA3B2">約 12 ファイルずつ・読むだけの役</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>コードを小分けにして、読むだけの役を 1 人ずつ付ける<small>分ける・まとめる・報告を書くのはスクリプト。モデルは読むのと確かめるのだけ</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 260" role="img" aria-label="見つけた穴のカードを、別のロボットが元のコードの紙と見比べ、確か・不明のはんこを押している">
+                  <rect width="400" height="260" fill="#151922"/>
+                  <rect x="24" y="46" width="120" height="150" rx="6" fill="#E6E9EF"/>
+                  <path d="M38 70h92M38 90h92M38 110h60M38 130h92M38 150h70" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M38 110h60" stroke="#FF6B6B" stroke-width="5" stroke-linecap="round"/>
+                  <text x="84" y="220" text-anchor="middle" font-size="15" fill="#9AA3B2">元のコード</text>
+                  <use href="#robot" x="158" y="96" width="76" height="96"/>
+                  <rect x="252" y="40" width="126" height="68" rx="8" fill="#12302B" stroke="#36C2A8" stroke-width="3"/>
+                  <text x="315" y="70" text-anchor="middle" font-size="17" font-weight="800" fill="#36C2A8">確か</text>
+                  <text x="315" y="94" text-anchor="middle" font-size="15" fill="#9AA3B2">攻め方と直し方つき</text>
+                  <rect x="252" y="124" width="126" height="68" rx="8" fill="#3A2A12" stroke="#FFB454" stroke-width="3"/>
+                  <text x="315" y="154" text-anchor="middle" font-size="17" font-weight="800" fill="#FFB454">unclear</text>
+                  <text x="315" y="178" text-anchor="middle" font-size="15" fill="#9AA3B2">決まらなければ</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>見つけた穴は、別の役が元のコードまで戻って確かめる<small>多数決ではない。誰が入力を動かせるかを確かめ、決められなければ当て推量せず unclear と書く</small></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>Cloudflare の実際のバグ 10 件で 7 件を見つけ、2 回回しても結果が約 9 割そろった</h3>
+          <div class="vs">
+            <div class="scene">
+              <svg viewBox="0 0 400 240" role="img" aria-label="10 匹の虫のうち 7 匹に緑の印、1 匹に半分の印、2 匹は灰色">
+                <rect width="400" height="240" fill="#151922"/>
+                <text x="200" y="36" text-anchor="middle" font-size="16" fill="#9AA3B2">直す前のコードで、実際のバグ 10 件</text>
+                <g>
+                  <circle cx="60" cy="88" r="22" fill="#12302B" stroke="#36C2A8" stroke-width="3"/><circle cx="130" cy="88" r="22" fill="#12302B" stroke="#36C2A8" stroke-width="3"/><circle cx="200" cy="88" r="22" fill="#12302B" stroke="#36C2A8" stroke-width="3"/><circle cx="270" cy="88" r="22" fill="#12302B" stroke="#36C2A8" stroke-width="3"/><circle cx="340" cy="88" r="22" fill="#12302B" stroke="#36C2A8" stroke-width="3"/>
+                  <circle cx="60" cy="148" r="22" fill="#12302B" stroke="#36C2A8" stroke-width="3"/><circle cx="130" cy="148" r="22" fill="#12302B" stroke="#36C2A8" stroke-width="3"/>
+                  <circle cx="200" cy="148" r="22" fill="#3A2A12" stroke="#FFB454" stroke-width="3"/>
+                  <circle cx="270" cy="148" r="22" fill="#1B202B" stroke="#5E6778" stroke-width="3"/><circle cx="340" cy="148" r="22" fill="#1B202B" stroke="#5E6778" stroke-width="3"/>
+                </g>
+                <g fill="none" stroke="#36C2A8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M50 88l7 7 13-13M120 88l7 7 13-13M190 88l7 7 13-13M260 88l7 7 13-13M330 88l7 7 13-13M50 148l7 7 13-13M120 148l7 7 13-13"/>
+                </g>
+                <path d="M192 148h16" stroke="#FFB454" stroke-width="4" stroke-linecap="round"/>
+                <text x="100" y="214" text-anchor="middle" font-size="30" font-weight="800" fill="#36C2A8">7 件</text>
+                <text x="200" y="214" text-anchor="middle" font-size="15" fill="#FFB454">＋要の所</text>
+                <text x="305" y="214" text-anchor="middle" font-size="15" fill="#9AA3B2">2 件は外の部品の中</text>
+              </svg>
+            </div>
+            <div class="mid plain">／</div>
+            <div class="scene">
+              <svg viewBox="0 0 400 240" role="img" aria-label="同じコードを 2 回監査したとき、結果がそろう割合。このスキルは約 9 割、次に良い OSS は約 5 割">
+                <rect width="400" height="240" fill="#151922"/>
+                <text x="200" y="36" text-anchor="middle" font-size="16" fill="#9AA3B2">同じコードを 2 回。そろった割合</text>
+                <rect x="60" y="60" width="120" height="130" rx="6" fill="#1B202B"/>
+                <rect x="60" y="73" width="120" height="117" rx="6" fill="#36C2A8"/>
+                <rect x="220" y="60" width="120" height="130" rx="6" fill="#1B202B"/>
+                <rect x="220" y="125" width="120" height="65" rx="6" fill="#5E6778"/>
+                <text x="120" y="112" text-anchor="middle" font-size="28" font-weight="800" fill="#0F1115">約 9 割</text>
+                <text x="280" y="160" text-anchor="middle" font-size="24" font-weight="800" fill="#E6E9EF">約 5 割</text>
+                <text x="120" y="218" text-anchor="middle" font-size="15" fill="#E6E9EF">このスキル</text>
+                <text x="280" y="218" text-anchor="middle" font-size="15" fill="#9AA3B2">次に良い OSS</text>
+              </svg>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>Cloudflare の 10 のリポジトリで、バグ報奨金・外部の侵入試験・社内で見つかって直したもの。<b>直す前のコードに、調整なしで 1 回</b>走らせた。見逃した 2 件は、どちらも読まなかった外部のライブラリの中。10 リポジトリで API の値段に換算して $190（Cloudflare のブログ・12/9）</li>
+            <li>README の目安は、中くらいのリポジトリで 1〜2.5 時間、小さいもので 20〜40 分（effort medium）。1 回で見つかるのは、何回も回したときの合計の約半分。大事なコードは 2 回回して 1 つの報告にまとめる</li>
+            <li>最初の版は 6 月。12/9 の作り直しで、手順の大半をプロンプトではなくスクリプトで強制する形にした（前の版で、モデルが証拠をこしらえたり、動かしていない攻撃を成功と書いたりしたため）</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>入れる前の審査で Codex が止めた。止めた理由の 4 か所は、コードに実在した</h3>
+          <div class="win">
+            <div class="wbar"><div class="dots"><i></i><i></i><i></i></div><span>skills/security-audit（b76cf16・12/9）を取り寄せて開いた</span></div>
+            <div class="code">
+              <div class="ln hb"><span class="no">311</span><span class="tx">spawn(cmd, args, { env: { ...process.env, … } })</span><span class="pill bad">環境変数を丸ごと</span></div>
+              <div class="ln"><span class="no"></span><span class="tx dim">delegate/run-agents.cjs — 下で動かすエージェントに、親の環境変数（トークンも）を全部渡す</span><span></span></div>
+              <div class="ln hb"><span class="no">406</span><span class="tx">const outside = path.join(os.homedir(), ".bashrc");</span><span class="pill bad">本物を読ませる</span></div>
+              <div class="ln"><span class="no"></span><span class="tx dim">同じファイルの自己テスト。読めたら失敗と判定する試験に、本物の ~/.bashrc の 1 行目を使う</span><span></span></div>
+              <div class="ln ht"><span class="no">279</span><span class="tx">fs.existsSync(full) &amp;&amp; fs.statSync(full).isFile()</span><span class="pill tool">リンクを辿る</span></div>
+              <div class="ln"><span class="no"></span><span class="tx dim">unit-review/plan-units.cjs — 脅威モデルのファイルがリンクなら、リポジトリの外の中身を読んで役に渡す</span><span></span></div>
+              <div class="ln ht"><span class="no">59</span><span class="tx">--sandbox danger-full-access</span><span class="pill tool">全権限</span></div>
+              <div class="ln"><span class="no"></span><span class="tx dim">DELEGATION.md — Codex で回すときは、親のセッションを全権限で起動するよう勧める</span><span></span></div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>審査の結果は Claude が ok、Codex が ng。両方が ok ではないので、決まりどおり入れていない・動かしていない</li>
+            <li>どれも悪意ではなく、下のエージェントを起動するための作りの甘さ。Claude の審査役も、環境変数を渡す点を「認証に要るので用途に見合う」として low で挙げていた</li>
+            <li>外へ送るのは依存の照会（OSV に公開パッケージの名前と版）だけで、送る前に聞く作り。コードを送るのは、使っている道具のモデルの会社だけ（README）</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>報告は外に出さない</b><span>まだ直していない穴の一覧になる。README も「報告と baseline は非公開に」と書く</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="6" width="24" height="24" rx="4" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M12 18h12M18 12v12" stroke="#4F8CFF" stroke-width="3" stroke-linecap="round"/></svg><div><b>使う量が多い</b><span>小さいリポジトリでも 20〜40 分、サブエージェントを何本も使う。まずは範囲を絞る（--scope）</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2.5"/><path d="M12 12l12 12M24 12L12 24" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/></svg><div><b>run-agents.cjs と自己テストは使わない</b><span>Claude Code ではサブエージェントで回す道がある（DELEGATION.md）。その道なら 311・406 行目を通らない</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="5" width="22" height="26" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M12 14h12M12 19h12M12 24h8" stroke="#9AA3B2" stroke-width="2" stroke-linecap="round"/></svg><div><i>1</i>上の 4 か所を自分の目で読み、入れてよいか決める（入れるなら版を b76cf16 に固定）</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M6 10h10l3 4h11v14H6z" fill="#16233D" stroke="#4F8CFF" stroke-width="2" stroke-linejoin="round"/><path d="M14 21h10" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/></svg><div><i>2</i>もちものちょうの写しを一時フォルダに作り、その中の <code>.claude/skills/</code> にだけ置く</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="8" width="28" height="20" rx="3" fill="#0B0D11" stroke="#B48CFF" stroke-width="2"/><path d="M9 15l4 3-4 3M16 22h8" fill="none" stroke="#36C2A8" stroke-width="2" stroke-linecap="round"/></svg><div><i>3</i>「write a threat model file」で脅威モデルの下書きから。監査は Firestore のルールと functions に絞る</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-11&amp;i=2&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>止まった 4 か所を確かめてから、もちものちょうの写しで脅威モデルと監査を試す</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-11"><input type="hidden" name="i" value="2"><input type="hidden" name="m" value="dig">
+              <label for="q2">この記事を深掘りする</label>
+              <textarea id="q2" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://blog.cloudflare.com/new-security-audit-skill/">Cloudflare のブログ（2026-12-09）</a>・<a href="https://github.com/cloudflare/security-audit-skill">security-audit-skill のリポジトリ（README・b76cf16）</a></p>
+        </section>
+      </article>
+
+      <!-- ================= 見送り ================= -->
+      <article class="item" id="skip">
+        <div class="tags"><span class="tag plain">見送り</span></div>
+        <h2 class="skiph">試して見送ったもの</h2>
+        <div class="skipl">
+          <div><b>three.js の映画風スキル</b><span>絵 1 枚から、映画のレンズで撮ったような 3D の場面を Claude が作るスキル（12/4 公開・12/10 更新）。入れる前の審査で Codex が止めた（作った絵を公開の場所に置いて外の画像 AI に送るよう勧める・three.js を版を決めずに CDN から読む）</span></div>
+          <div><b>Claude の Explore</b><span>ほかの人が作った Artifacts を探して、自分用の写しを作れる（12/9 ベータ）。公開の一覧をログインなしで開いたが、一覧が出なかった。個人のプランで何ができるかは、公式の記事とヘルプに書かれていない</span></div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-jump]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var t=document.getElementById(a.getAttribute('data-jump')); if(!t) return;
+      e.preventDefault();
+      t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
