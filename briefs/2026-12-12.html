@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>テックブリーフ · 2026年12月12日（土）</title>
+<style>
+/* layout: 左に号の目次、右に 1 件ずつ。主役は絵本のようなコマ（ロボットの Claude が登場する場面の絵）。文字はコマの下の 1 行だけ。コマは広い画面で横に並べ、狭い画面で縦に積む */
+:root{
+  --bg:#0F1115; --panel:#151922; --panel2:#1B202B; --line:#2A303A; --line2:#3A4250;
+  --text:#E6E9EF; --muted:#9AA3B2; --dim:#5E6778;
+  --good:#36C2A8; --flow:#4F8CFF; --ai:#B48CFF; --bad:#FF6B6B; --tool:#FFB454;
+  --good-bg:#12302B; --bad-bg:#3A1A1D; --tool-bg:#3A2A12; --ai-bg:#271F3A; --flow-bg:#16233D; --code-bg:#0B0D11;
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,"Cascadia Code",monospace;
+  --wash:#151922; --hair:#2A303A; --soft:#9AA3B2; --grey:#5E6778;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0; color:var(--text); font-family:var(--sans); font-size:18px; line-height:1.8;}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg);}
+a{color:var(--flow)}
+code{font-family:var(--mono); font-size:.88em; background:var(--panel2); border:1px solid var(--line); padding:0 6px; border-radius:5px; color:var(--text); word-break:break-word;}
+:focus-visible{outline:2px solid var(--flow); outline-offset:2px; border-radius:6px;}
+
+.shell{display:grid; grid-template-columns:250px minmax(0,1fr);}
+.side{position:sticky; top:env(safe-area-inset-top,0px); align-self:start; height:100vh; overflow-y:auto; border-right:1px solid var(--line); background:var(--panel); padding-block:22px; padding-left:max(18px,env(safe-area-inset-left,0px)); padding-right:18px;}
+.side h1{font-size:18px; margin:0; letter-spacing:.02em;}
+.side .d{font-size:14px; color:var(--muted); margin:2px 0 18px;}
+.side .grp{font-size:14px; color:var(--dim); letter-spacing:.06em; margin:14px 0 6px;}
+.side a{display:grid; grid-template-columns:20px minmax(0,1fr); gap:6px; padding:7px 8px; border-radius:7px; color:var(--text); text-decoration:none; font-size:15px; line-height:1.55;}
+.side a:hover{background:var(--panel2);}
+.side a b{color:var(--flow); font-weight:700;}
+.side a.skip b{color:var(--dim);}
+.main{min-width:0; padding-block:28px 80px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));}
+.inner{max-width:900px; margin:0 auto; display:grid; gap:18px; min-width:0;}
+.lede{font-size:16px; color:var(--muted); border:1px dashed var(--line2); border-radius:10px; padding:10px 14px;}
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr;}
+  .side{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding-right:max(16px,env(safe-area-inset-right,0px));}
+}
+
+.item{display:grid; gap:14px; padding-top:26px; scroll-margin-top:16px; min-width:0;}
+.item + .item{border-top:1px solid var(--line); margin-top:22px;}
+.tags{display:flex; flex-wrap:wrap; gap:6px;}
+.tag{font-size:14px; font-weight:700; border-radius:999px; padding:1px 10px; border:1px solid;}
+.tag.tried{color:var(--good); border-color:var(--good); background:var(--good-bg);}
+.tag.tonight{color:var(--ai); border-color:var(--ai); background:var(--ai-bg);}
+.tag.plain{color:var(--muted); border-color:var(--line2);}
+.item h2{font-size:clamp(23px,2.8vw,30px); line-height:1.45; margin:0; text-wrap:balance;}
+.item .sub{color:var(--muted); font-size:17px; margin:-6px 0 0;}
+.sec{display:grid; gap:10px; margin-top:12px; min-width:0;}
+.sec h3{font-size:19px; margin:0; text-wrap:balance;}
+.notes{margin:0; padding-left:1.1em; font-size:15px; line-height:1.75; color:var(--muted); display:grid; gap:2px;}
+.notes b{color:var(--text); font-weight:600;}
+
+/* 絵本のコマ */
+.story{display:grid; gap:14px 12px; grid-template-columns:repeat(2,minmax(0,1fr));}
+.story.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:820px){ .story.three{grid-template-columns:1fr;} }
+@media (max-width:640px){ .story{grid-template-columns:1fr;} }
+.rowlab{grid-column:1/-1; font-size:14px; font-weight:800; letter-spacing:.06em; display:flex; align-items:center; gap:10px; margin-top:4px;}
+.rowlab::after{content:""; flex:1; height:1px; background:var(--line2);}
+.rowlab.now{color:var(--bad);} .rowlab.after{color:var(--good);}
+.pnl{display:grid; gap:8px; align-content:start; min-width:0;}
+.scene{border-radius:14px; overflow:hidden; line-height:0; border:1px solid var(--line);}
+.scene svg{display:block; width:100%; height:auto;}
+.cap{display:grid; grid-template-columns:26px minmax(0,1fr); gap:8px; align-items:start; font-size:17px; font-weight:700; line-height:1.55;}
+.cap .no{width:26px; height:26px; border-radius:50%; background:var(--text); color:var(--bg); display:grid; place-items:center; font-size:14px; font-weight:800;}
+.cap small{display:block; font-weight:400; color:var(--muted); font-size:15px; margin-top:2px;}
+
+/* ポスター（2 枚の絵を並べ、間に一言） */
+.vs{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; align-items:center;}
+.vs .scene{background:var(--panel);}
+.vs .mid{display:grid; justify-items:center; gap:2px; font-weight:800; color:var(--good); font-size:22px; line-height:1.3; text-align:center;}
+.vs .mid i{display:block; width:46px; height:4px; border-radius:2px; background:var(--good); position:relative;}
+.vs .mid i::after{content:""; position:absolute; right:-2px; top:-6px; width:12px; height:12px; border-top:4px solid var(--good); border-right:4px solid var(--good); transform:rotate(45deg);}
+.vs .mid small{font-size:15px; color:var(--muted); font-weight:500;}
+.vs .mid.plain{color:var(--muted); font-size:28px;}
+@media (max-width:640px){ .vs{grid-template-columns:1fr;} .vs .mid i{transform:rotate(90deg); margin:10px 0;} }
+
+/* 画面の絵 */
+.split{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:12px;}
+@media (max-width:720px){ .split{grid-template-columns:1fr;} }
+.win{min-width:0; background:var(--code-bg); border:1px solid var(--line2); border-radius:12px; overflow:hidden;}
+.wbar{display:flex; align-items:center; gap:10px; padding:6px 10px; background:var(--panel2); font-size:14px; color:var(--muted);}
+.wbar .dots{display:flex; gap:5px;}
+.wbar .dots i{width:9px; height:9px; border-radius:50%; display:block;}
+.wbar .dots i:nth-child(1){background:var(--bad);} .wbar .dots i:nth-child(2){background:var(--tool);} .wbar .dots i:nth-child(3){background:var(--good);}
+.code{padding:6px 0;}
+.ln{display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:8px; align-items:start; padding:2px 10px; font-family:var(--mono); font-size:14px; line-height:1.65;}
+.ln .no{color:var(--dim); text-align:right;}
+.ln .tx{white-space:pre-wrap; word-break:break-word;}
+.ln.hb{background:var(--bad-bg);} .ln.ht{background:var(--tool-bg);}
+.pill{font-family:var(--sans); font-size:14px; font-weight:700; border-radius:999px; padding:0 9px; color:var(--bg);}
+.pill.bad{background:var(--bad);} .pill.tool{background:var(--tool);}
+.ans{min-width:0; background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:12px 14px; display:grid; gap:8px; align-content:start;}
+.ans .t{font-size:14px; font-weight:700; color:var(--muted); letter-spacing:.04em;}
+.ans .who{display:flex; align-items:center; gap:10px; font-size:16px;}
+.ans .big{font-size:24px; font-weight:800; color:var(--bad);}
+.ans .why{border-top:1px solid var(--line2); padding-top:8px; display:grid; gap:4px; font-size:16px;}
+.ans .why b{color:var(--tool);}
+.ans .why span.f{color:var(--bad); font-weight:700;}
+.mono{font-family:var(--mono); font-size:14px;}
+.ans .f2{font-size:14px; color:var(--muted);}
+
+/* 絵文字の代わりの小さな絵 */
+.ico{width:34px; height:34px; flex:0 0 34px; display:block;}
+.warns{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+@media (max-width:760px){ .warns{grid-template-columns:1fr;} }
+.warn{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.55; min-width:0;}
+.warn b{display:block;}
+.warn span{color:var(--muted); font-size:15px;}
+
+.steps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+.st{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.6; min-width:0;}
+.st > div{min-width:0;}
+.st i{display:block; font-style:normal; font-weight:800; color:var(--flow); font-size:14px; letter-spacing:.06em;}
+@media (max-width:760px){ .steps{grid-template-columns:1fr;} }
+.ask{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; background:var(--flow-bg); border:1px solid var(--flow); border-radius:12px; padding:10px 12px;}
+.ask .q{font-size:16px; line-height:1.65; min-width:0; word-break:break-word;}
+.ask .q small{display:block; color:var(--muted); font-size:14px; letter-spacing:.06em;}
+.ask button{font:inherit; font-size:14px; font-weight:700; color:var(--bg); background:var(--flow); border:none; border-radius:7px; padding:5px 14px; cursor:pointer; white-space:nowrap;}
+@media (max-width:520px){ .ask{grid-template-columns:1fr;} .ask button{justify-self:start;} }
+.src{font-size:15px; color:var(--muted); margin:0;}
+.src a{color:var(--muted);}
+
+.skipl{display:grid; gap:8px;}
+.skipl div{display:grid; grid-template-columns:minmax(0,230px) minmax(0,1fr); gap:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:var(--panel);}
+.skipl b{font-weight:600;}
+.skipl span{color:var(--muted);}
+@media (max-width:560px){ .skipl div{grid-template-columns:1fr; gap:2px;} }
+.bnav .wrap{max-width:1150px; margin:0 auto; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));}
+.go{display:grid; gap:10px;}
+.gobtn{display:grid; gap:2px; text-decoration:none; background:var(--good); color:var(--bg); border-radius:12px; padding:12px 14px; font-weight:800; font-size:17px;}
+.gobtn small{font-weight:600; font-size:15px; opacity:.85;}
+form.dig{display:grid; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px;}
+form.dig label{font-size:15px; font-weight:800; letter-spacing:.04em; color:var(--muted);}
+form.dig textarea{width:100%; min-height:70px; border-radius:10px; border:1px solid var(--line2); background:var(--panel2); color:var(--text); font:inherit; font-size:16px; padding:8px 10px;}
+form.dig button{justify-self:end; font:inherit; font-weight:800; font-size:16px; border:none; border-radius:10px; padding:8px 16px; background:var(--flow); color:var(--bg); cursor:pointer;}
+form.dig small{color:var(--muted); font-size:15px;}
+nav.bnav{font-size:14px;}
+/* 試した結果の判定の行（問いごとに 2 通りを並べる） */
+.judge{display:grid; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel);}
+.judge .jh,.judge .jr{display:grid; grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr)); gap:8px; align-items:center; padding:8px 12px; font-size:16px; line-height:1.5;}
+.judge .jh{background:var(--panel2); color:var(--muted); font-size:14px; font-weight:700;}
+.judge .jr + .jr{border-top:1px solid var(--line);}
+.judge .jr span:not(:first-child),.judge .jh span:not(:first-child){text-align:center; font-weight:800;}
+.judge .jr span small{display:block; font-weight:500; color:var(--muted); font-size:14px;}
+.judge .g{color:var(--good);} .judge .m{color:var(--tool);} .judge .b{color:var(--bad);}
+@media (max-width:520px){ .judge .jh,.judge .jr{font-size:15px; padding:8px 10px; gap:6px;} .judge .jr span small{font-size:13px;} }
+.split{align-items:start;}
+.ln .tx.dim{color:var(--muted);}
+.scene.solo{max-width:560px; justify-self:center; width:100%; background:var(--panel);}
+/* 試した結果の実物（動画） */
+.film{display:grid; grid-template-columns:minmax(0,250px) minmax(0,1fr); gap:14px; align-items:start;}
+.film video{width:100%; height:auto; border-radius:14px; border:1px solid var(--line); background:#000; display:block;}
+@media (max-width:640px){ .film{grid-template-columns:1fr;} .film video{max-width:280px; justify-self:center;} }
+@media (max-width:640px){ .vs .mid i{margin:20px 0;} }
+/*BNAVCSS*/
+  .bnav{background:var(--wash); border-bottom:1px solid var(--hair); font-size:14px;}
+  .bnav .wrap{display:flex; justify-content:space-between; padding-top:10px; padding-bottom:10px;}
+  .bnav a{color:var(--soft); text-decoration:none;}
+  .bnav a:hover{text-decoration:underline;}
+  .bnav .dis{color:var(--grey);}
+</style>
+</head>
+<body>
+<!--BNAV START--><nav class="bnav"><div class="wrap"><a href="2026-12-11.html">← 12/11（金）</a><a href="../index.html">一覧</a><span class="dis" id="bnext">最新号</span></div></nav><script>(function(){var s=document.getElementById("bnext");if(!s)return;var m=location.pathname.match(/(\d{4}-\d{2}-\d{2})\.html$/);if(!m)return;var d=m[1];fetch("../manifests/index.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(ix){var n=(ix.days||[]).filter(function(x){return x>d}).sort()[0];if(!n)return null;return fetch("../manifests/"+n+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})}).then(function(e){if(!e)return;var p=e.date.split("-");var a=document.createElement("a");a.href=e.file;a.textContent=(+p[1])+"/"+(+p[2])+"（"+e.weekday+"）→";s.replaceWith(a)}).catch(function(){})})();</script><!--BNAV END-->
+
+<!-- 絵の部品（ロボットの Claude 3 つの顔・矢じり） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robot" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#FFB454"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <circle cx="31" cy="36" r="4.2" fill="#F4F1FF"/>
+      <circle cx="49" cy="36" r="4.2" fill="#F4F1FF"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#36C2A8"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="robot-sleepy" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#5E6778"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <path d="M26 37h9M45 37h9" stroke="#F4F1FF" stroke-width="3" stroke-linecap="round"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#5E6778"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="robot-happy" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#36C2A8"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <path d="M26 39q5-8 10 0M44 39q5-8 10 0" stroke="#F4F1FF" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="44" width="9" height="22" rx="4.5" fill="#8E6CD9" transform="rotate(-30 66 55)"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#36C2A8"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <marker id="ahRed" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF6B6B"/></marker>
+  </defs>
+</svg>
+
+<div class="shell">
+  <aside class="side">
+    <h1>テックブリーフ</h1>
+    <div class="d">2026-12-12（土） · 2 件</div>
+    <div class="grp">今日の 2 件</div>
+    <a href="#i1" data-jump="i1"><b>1</b><span>2 人が同時に直すと消える値を、AI が順番を入れ替えて探す</span></a>
+    <a href="#i2" data-jump="i2"><b>2</b><span>自分のアプリが、開いていける箱の地図になる</span></a>
+    <div class="grp">見送り</div>
+    <a href="#skip" data-jump="skip" class="skip"><b>–</b><span>取り寄せで止まったもの</span></a>
+  </aside>
+
+  <main class="main">
+    <div class="inner">
+      <div class="lede">今夜は 2 件。どちらも本体は動かしていない。1 件目は配布物がビルド済みのバイナリで中身を読めないので、同じ考え方を 48 行で書き、夫婦で使っている自作アプリの写しで回した。2 件目は入れる前の審査で Codex が止めた。止めた 4 か所は、コードに実在した</div>
+
+      <!-- ================= 1 ================= -->
+      <article class="item" id="i1">
+        <div class="tags"><span class="tag tonight">本体はまだ試していない（配布物が読めないバイナリ）</span><span class="tag tried">同じ考え方を手元で試した</span><span class="tag plain">入れる手間 npm 1 つと Bun</span><span class="tag plain">対象: 自作の Workers のアプリ</span></div>
+        <h2>2 人が同時に直すと消える値を、AI が自分のアプリの操作の順番を何千通りも入れ替えて探す。自作アプリの写しで同じことを手で回すと、6 通りのうち 4 通りで片方の直しが消えた</h2>
+        <p class="sub">tear（12/10 公開・MIT）は、試験の土台をエージェントに書かせ、本物のコードに操作を何千通りの順番で当てる道具。Cloudflare の Worker と D1 も 1 つの中で動かせる。本体は審査できないので、同じ考え方を自分で書いて、夫婦で使っている Workers と D1 のアプリの写しで試した</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="真ん中のカードにメモは空、判定は丸。左の A さんと右の B さんが、それぞれ同じカードの写しをスマホで開いている">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <rect x="130" y="16" width="140" height="84" rx="10" fill="#E6E9EF"/>
+                  <text x="144" y="46" font-size="16" font-weight="700" fill="#5E6778">メモ</text><text x="256" y="46" text-anchor="end" font-size="16" fill="#5E6778">（空）</text>
+                  <path d="M144 58h112" stroke="#C8CDD6" stroke-width="1.5"/>
+                  <text x="144" y="84" font-size="16" font-weight="700" fill="#5E6778">判定</text><text x="256" y="84" text-anchor="end" font-size="20" font-weight="800" fill="#0F1115">○</text>
+                  <path d="M168 102L122 150" stroke="#9AA3B2" stroke-width="3" stroke-dasharray="6 6"/>
+                  <path d="M232 102L278 150" stroke="#9AA3B2" stroke-width="3" stroke-dasharray="6 6"/>
+                  <circle cx="52" cy="150" r="20" fill="#F2C9A0"/>
+                  <path d="M22 236q0-56 30-56t30 56z" fill="#36C2A8"/>
+                  <rect x="86" y="152" width="62" height="98" rx="10" fill="#0B0D11" stroke="#9AA3B2" stroke-width="3"/>
+                  <rect x="94" y="168" width="46" height="10" rx="3" fill="#5E6778"/><rect x="94" y="186" width="46" height="10" rx="3" fill="#5E6778"/>
+                  <text x="117" y="226" text-anchor="middle" font-size="18" font-weight="800" fill="#E6E9EF">○</text>
+                  <text x="52" y="262" text-anchor="middle" font-size="16" font-weight="800" fill="#36C2A8">A</text>
+                  <circle cx="348" cy="150" r="20" fill="#F2C9A0"/>
+                  <path d="M318 236q0-56 30-56t30 56z" fill="#4F8CFF"/>
+                  <rect x="252" y="152" width="62" height="98" rx="10" fill="#0B0D11" stroke="#9AA3B2" stroke-width="3"/>
+                  <rect x="260" y="168" width="46" height="10" rx="3" fill="#5E6778"/><rect x="260" y="186" width="46" height="10" rx="3" fill="#5E6778"/>
+                  <text x="283" y="226" text-anchor="middle" font-size="18" font-weight="800" fill="#E6E9EF">○</text>
+                  <text x="348" y="262" text-anchor="middle" font-size="16" font-weight="800" fill="#4F8CFF">B</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>2 人が、同じカードの編集の画面を開く<small>A さんはメモを、B さんは判定を直すつもり。どちらも、開いたときの値の写しを持っている</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="A さんがメモを保存したカードのあと、B さんが判定を保存すると、メモが空に戻り、消しゴムの絵が重なっている。A さんが、メモが消えたと言っている">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <defs><marker id="ah1" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF6B6B"/></marker></defs>
+                  <rect x="16" y="22" width="162" height="96" rx="10" fill="#E6E9EF"/>
+                  <text x="28" y="50" font-size="15" font-weight="700" fill="#5E6778">メモ</text>
+                  <rect x="70" y="34" width="100" height="24" rx="5" fill="#BFEFE3"/><text x="120" y="52" text-anchor="middle" font-size="15" font-weight="800" fill="#0F1115">見学は 3 月</text>
+                  <text x="28" y="96" font-size="15" font-weight="700" fill="#5E6778">判定</text><text x="166" y="98" text-anchor="end" font-size="20" font-weight="800" fill="#0F1115">○</text>
+                  <text x="97" y="142" text-anchor="middle" font-size="15" fill="#36C2A8">① A が保存</text>
+                  <path d="M184 70h30" stroke="#FF6B6B" stroke-width="4" marker-end="url(#ah1)"/>
+                  <rect x="222" y="22" width="162" height="96" rx="10" fill="#E6E9EF"/>
+                  <text x="234" y="50" font-size="15" font-weight="700" fill="#5E6778">メモ</text>
+                  <text x="326" y="52" text-anchor="middle" font-size="15" fill="#5E6778">（空）</text>
+                  <rect x="300" y="28" width="44" height="22" rx="4" fill="#F4A6B4" transform="rotate(-18 322 39)"/><rect x="300" y="42" width="44" height="8" rx="2" fill="#4F8CFF" transform="rotate(-18 322 39)"/>
+                  <text x="234" y="96" font-size="15" font-weight="700" fill="#5E6778">判定</text><text x="372" y="98" text-anchor="end" font-size="20" font-weight="800" fill="#0F1115">◎</text>
+                  <text x="303" y="142" text-anchor="middle" font-size="15" fill="#4F8CFF">② B が保存</text>
+                  <circle cx="62" cy="206" r="20" fill="#F2C9A0"/>
+                  <path d="M32 270q0-36 30-36t30 36z" fill="#36C2A8"/>
+                  <path d="M96 184h196a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H112l-16 12 4-14a12 12 0 0 1-12-10v-24a12 12 0 0 1 8-12z" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2"/>
+                  <text x="200" y="215" text-anchor="middle" font-size="17" font-weight="800" fill="#FF6B6B">メモが消えた？</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>あとから保存した B さんの写しが、A さんのメモを空に戻す<small>B さんの画面は、開いたときの「メモは空」も一緒に送り返す。誰も気づかないまま消える</small></span></div>
+            </div>
+
+            <div class="rowlab after">tear を使うと</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="ロボットの Claude が帳面に、操作は開くと保存、守る決まりは直した値は残っている、と書いている">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <use href="#robot" x="14" y="92" width="110" height="138"/>
+                  <rect x="138" y="22" width="246" height="226" rx="10" fill="#E6E9EF"/>
+                  <path d="M138 22h246v24H138z" fill="#C8CDD6"/>
+                  <circle cx="160" cy="34" r="5" fill="#5E6778"/><circle cx="361" cy="34" r="5" fill="#5E6778"/>
+                  <text x="156" y="78" font-size="17" font-weight="800" fill="#4F8CFF">操作</text>
+                  <text x="166" y="106" font-size="16" fill="#0F1115">・A と B が開く</text>
+                  <text x="166" y="132" font-size="16" fill="#0F1115">・A と B が保存する</text>
+                  <text x="156" y="172" font-size="17" font-weight="800" fill="#36C2A8">守る決まり</text>
+                  <text x="166" y="200" font-size="16" fill="#0F1115">・直した値は残っている</text>
+                  <path d="M118 150l26-14" stroke="#B48CFF" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M136 132l14 6-4 8z" fill="#FFB454"/>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>Claude が、自分のアプリの「操作」と「守る決まり」を書く<small>README の 1 文をエージェントに貼ると、同梱のスキルに沿って試験の土台を書く。わざと埋めたバグで落ちることまで確かめる</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="扇のように広がったたくさんのカードのうち 1 枚が赤い。右には 4 手だけに縮めた手順と、黄色い再現の札">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <g transform="translate(96 150)">
+                    <g fill="#1B202B" stroke="#5E6778" stroke-width="2">
+                      <rect x="-24" y="-90" width="48" height="70" rx="6" transform="rotate(-40)"/>
+                      <rect x="-24" y="-90" width="48" height="70" rx="6" transform="rotate(-24)"/>
+                      <rect x="-24" y="-90" width="48" height="70" rx="6" transform="rotate(-8)"/>
+                      <rect x="-24" y="-90" width="48" height="70" rx="6" transform="rotate(24)"/>
+                      <rect x="-24" y="-90" width="48" height="70" rx="6" transform="rotate(40)"/>
+                    </g>
+                    <rect x="-24" y="-90" width="48" height="70" rx="6" transform="rotate(8)" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="3"/>
+                    <circle cx="0" cy="0" r="10" fill="#9AA3B2"/>
+                  </g>
+                  <text x="96" y="196" text-anchor="middle" font-size="16" font-weight="700" fill="#E6E9EF">何千通りの順番</text>
+                  <text x="96" y="220" text-anchor="middle" font-size="15" fill="#9AA3B2">1 枚が決まりを破った</text>
+                  <path d="M178 96h22" stroke="#9AA3B2" stroke-width="3"/>
+                  <g font-size="15" font-weight="800" text-anchor="middle">
+                    <rect x="204" y="78" width="40" height="36" rx="6" fill="#12302B" stroke="#36C2A8" stroke-width="2"/><text x="224" y="102" fill="#36C2A8">A開</text>
+                    <rect x="248" y="78" width="40" height="36" rx="6" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><text x="268" y="102" fill="#4F8CFF">B開</text>
+                    <rect x="292" y="78" width="40" height="36" rx="6" fill="#12302B" stroke="#36C2A8" stroke-width="2"/><text x="312" y="102" fill="#36C2A8">A保</text>
+                    <rect x="336" y="78" width="40" height="36" rx="6" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><text x="356" y="102" fill="#4F8CFF">B保</text>
+                  </g>
+                  <text x="290" y="62" text-anchor="middle" font-size="15" fill="#9AA3B2">いちばん短い手順に縮める</text>
+                  <path d="M214 146h150l8 14-8 14 8 14-8 14H214l-8-14 8-14-8-14z" fill="#FFB454"/>
+                  <text x="289" y="180" text-anchor="middle" font-size="17" font-weight="800" fill="#0F1115" font-family="ui-monospace,Menlo,monospace">tpbt1_…</text>
+                  <text x="290" y="232" text-anchor="middle" font-size="15" fill="#9AA3B2">貼れば、どの機械でも同じ失敗</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>機械が順番を入れ替え続け、決まりを破った手順を縮めて、再現の札を渡す<small>Worker と D1・Durable Objects をまとめて 1 つの中で動かし、通信・時計・実行の順番を tear が握る（README・Cloudflare の章）</small></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>編集の画面どうしでは 6 通りのうち 4 通りで消え、★ボタンとなら 1 通りも消えなかった</h3>
+          <div class="vs">
+            <div class="scene">
+              <svg viewBox="0 0 400 240" role="img" aria-label="6 つの丸のうち 4 つが赤いばつ、2 つが緑の丸">
+                <rect width="400" height="240" fill="#151922"/>
+                <text x="200" y="32" text-anchor="middle" font-size="16" fill="#9AA3B2">編集の画面 × 編集の画面</text>
+                <g stroke-width="4" stroke-linecap="round">
+                  <circle cx="90" cy="80" r="24" fill="#12302B" stroke="#36C2A8"/><path d="M79 80l8 8 15-16" stroke="#36C2A8" fill="none"/>
+                  <circle cx="200" cy="80" r="24" fill="#3A1A1D" stroke="#FF6B6B"/><path d="M191 71l18 18M209 71l-18 18" stroke="#FF6B6B"/>
+                  <circle cx="310" cy="80" r="24" fill="#3A1A1D" stroke="#FF6B6B"/><path d="M301 71l18 18M319 71l-18 18" stroke="#FF6B6B"/>
+                  <circle cx="90" cy="140" r="24" fill="#3A1A1D" stroke="#FF6B6B"/><path d="M81 131l18 18M99 131l-18 18" stroke="#FF6B6B"/>
+                  <circle cx="200" cy="140" r="24" fill="#3A1A1D" stroke="#FF6B6B"/><path d="M191 131l18 18M209 131l-18 18" stroke="#FF6B6B"/>
+                  <circle cx="310" cy="140" r="24" fill="#12302B" stroke="#36C2A8"/><path d="M299 140l8 8 15-16" stroke="#36C2A8" fill="none"/>
+                </g>
+                <text x="200" y="206" text-anchor="middle" font-size="32" font-weight="800" fill="#FF6B6B">4 / 6 で消えた</text>
+                <text x="200" y="230" text-anchor="middle" font-size="15" fill="#9AA3B2">2 人が開いて保存する、4 手の順番すべて</text>
+              </svg>
+            </div>
+            <div class="mid plain">／</div>
+            <div class="scene">
+              <svg viewBox="0 0 400 240" role="img" aria-label="6 つの丸がすべて緑の丸">
+                <rect width="400" height="240" fill="#151922"/>
+                <text x="200" y="32" text-anchor="middle" font-size="16" fill="#9AA3B2">編集の画面 × ★ボタン</text>
+                <g stroke-width="4" stroke-linecap="round" fill="#12302B" stroke="#36C2A8">
+                  <circle cx="90" cy="80" r="24"/><circle cx="200" cy="80" r="24"/><circle cx="310" cy="80" r="24"/>
+                  <circle cx="90" cy="140" r="24"/><circle cx="200" cy="140" r="24"/><circle cx="310" cy="140" r="24"/>
+                </g>
+                <g stroke="#36C2A8" stroke-width="4" stroke-linecap="round" fill="none">
+                  <path d="M79 80l8 8 15-16M189 80l8 8 15-16M299 80l8 8 15-16M79 140l8 8 15-16M189 140l8 8 15-16M299 140l8 8 15-16"/>
+                </g>
+                <text x="200" y="206" text-anchor="middle" font-size="32" font-weight="800" fill="#36C2A8">0 / 6</text>
+                <text x="200" y="230" text-anchor="middle" font-size="15" fill="#9AA3B2">★は「お気に入り」の 1 欄だけを送る</text>
+              </svg>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>試したのは私が書いた 48 行で、tear ではない。アプリの Worker（1 ファイル）を写して本物のまま動かし、D1 の代わりに Node の組み込み SQLite に、14 本のスキーマ変更をそのまま当てた。ログインの部品とメールの部品だけ空にした</li>
+            <li>A がメモを、B が判定を直す。どちらも「開く → 保存」の 2 手で、並べ方は 6 通り。全部の順番を 1 つずつ流し、最後に両方の直しが残っているかを見た</li>
+            <li>tear なら、この順番の並べ替えに加えて、await の間に別の処理を割り込ませる順番まで選び、落ちたら最短の手順と再現の札を返す（README・同梱のスキル）。私の 48 行は、保存 1 回を割り込みの無い 1 手として扱っている</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>消える理由は、編集の画面が開いたときの 24 個の欄を全部送り返すこと</h3>
+          <div class="split">
+            <div class="win">
+              <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span>node race.mjs の出力（私の試し）</span></div>
+              <div class="code">
+                <div class="ln"><span class="no">1</span><span class="tx">A開 → A保 → B開 → B保</span><span></span></div>
+                <div class="ln hb"><span class="no">2</span><span class="tx">A開 → B開 → A保 → B保　メモ=""</span><span class="pill bad">消えた</span></div>
+                <div class="ln hb"><span class="no">3</span><span class="tx">A開 → B開 → B保 → A保　判定=○</span><span class="pill bad">消えた</span></div>
+                <div class="ln hb"><span class="no">4</span><span class="tx">B開 → A開 → A保 → B保　メモ=""</span><span class="pill bad">消えた</span></div>
+                <div class="ln hb"><span class="no">5</span><span class="tx">B開 → A開 → B保 → A保　判定=○</span><span class="pill bad">消えた</span></div>
+                <div class="ln"><span class="no">6</span><span class="tx">B開 → B保 → A開 → A保</span><span></span></div>
+              </div>
+            </div>
+            <div class="ans">
+              <div class="t">消える仕組み</div>
+              <div class="who"><span class="big">24 欄</span><span>を毎回まとめて送る</span></div>
+              <div class="why">
+                <div><b>画面</b>: 保存のとき、開いたときに読んだ欄の値を全部送る</div>
+                <div><b>Worker</b>: 送られた欄を全部書く（変えた欄かどうかは見ない）</div>
+                <div><span class="f">直し方の例</span>: 変えた欄だけ送る／先に誰かが直していたら保存を止める</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="8" width="24" height="20" rx="3" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2"/><path d="M11 14h2M15 14h2M19 14h2M11 19h2M15 19h2M19 19h2M23 19h2M11 24h2M15 24h2" stroke="#FF6B6B" stroke-width="2"/></svg><div><b>本体は読めないバイナリ</b><span>コマンドと試験の中核（wasm）がビルド済み。審査できず、今夜は入れていない。Rust から作るには cargo が要る（この Mac に無い）</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" fill="#3A2A12" stroke="#FFB454" stroke-width="2"/><path d="M12 18h12M18 12v12" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>Bun と wrangler.toml が前提</b><span>TypeScript のモデル試験は Bun が要る。Cloudflare 用は wrangler.toml を読む作りで、jsonc（今の設定の書き方）は説明に無い</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="5" width="22" height="26" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M12 13h12M12 18h12M12 23h7" stroke="#9AA3B2" stroke-width="2" stroke-linecap="round"/><circle cx="27" cy="27" r="6" fill="#FFB454"/></svg><div><b>貼る 1 文は、育ち途中の手順を読ませる</b><span>README の 1 文は、dev の枝の SKILL.md をその場で読ませる。中身が後から変わる。版を決めた npm の中のもの（0.3.1）を使う</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="#FFB454" stroke-width="3"/><path d="M23 23l8 8" stroke="#FFB454" stroke-width="3.5" stroke-linecap="round"/></svg><div><i>1</i>バイナリの道具を入れてよいかを決める（入れるなら tear 0.3.1 と Bun を、版を決めて一時フォルダで）</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="5" width="22" height="26" rx="3" fill="#12302B" stroke="#36C2A8" stroke-width="2"/><path d="M12 14l3 3 6-6M12 24h12" stroke="#36C2A8" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg><div><i>2</i>入れないなら、今夜の 48 行を自作アプリの試験に足し、いまの「消える」を赤で残す</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="9" y="3" width="18" height="30" rx="4" fill="#0B0D11" stroke="#B48CFF" stroke-width="2"/><rect x="12" y="9" width="12" height="6" rx="2" fill="#36C2A8"/><rect x="12" y="19" width="12" height="6" rx="2" fill="#5E6778"/></svg><div><i>3</i>編集の画面を「変えた欄だけ送る」に直し、試験が 6 通りとも通るのを見る</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-12&amp;i=1&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>自作の共有アプリの写しで、2 人同時の直しが消える穴を試験にして、直し方を決める</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-12"><input type="hidden" name="i" value="1"><input type="hidden" name="m" value="dig">
+              <label for="q1">この記事を深掘りする</label>
+              <textarea id="q1" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://github.com/anomalyco/tear">tear のリポジトリ（README・v0.3.1 は 2026-12-10）</a>・<a href="https://github.com/anomalyco/tear/blob/dev/web/book/src/content/docs/mbt/cloudflare.mdx">Cloudflare Workers と Durable Objects の章</a>・<a href="https://www.npmjs.com/package/@anomaly/tear">npm の @anomaly/tear</a></p>
+        </section>
+      </article>
+
+      <!-- ================= 2 ================= -->
+      <article class="item" id="i2">
+        <div class="tags"><span class="tag tonight">まだ試していない（入れる前の審査で止めた）</span><span class="tag plain">入れる手間 プラグイン 1 つ（フックが 2 本入る）</span><span class="tag plain">対象: 自作の Workers のアプリ（Dart は読めない）</span></div>
+        <h2>自分のアプリが、開いていける箱の地図になる。Claude が 1 回の頼みで触った所が、地図の上で光る</h2>
+        <p class="sub">Claude Code のプラグイン Atlas（12/7 公開・Hacker News で 348 点）。入れる前の審査で Codex が止めたので動かしていない。止めた 4 か所は、コードに実在した</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="人が「このコードどうなってる？」と聞くと、ロボットが床まで届く長い巻紙を渡し、人は目を回している">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <circle cx="70" cy="150" r="22" fill="#F2C9A0"/>
+                  <path d="M60 146a5 5 0 1 0 6-4M80 146a5 5 0 1 0 6-4" stroke="#0F1115" stroke-width="2" fill="none"/>
+                  <path d="M36 250q0-64 34-64t34 64z" fill="#36C2A8"/>
+                  <rect x="18" y="34" width="120" height="70" rx="14" fill="#E6E9EF"/>
+                  <path d="M60 104l-8 18 24-18z" fill="#E6E9EF"/>
+                  <text x="78" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#0F1115">このコード</text>
+                  <text x="78" y="88" text-anchor="middle" font-size="16" font-weight="800" fill="#0F1115">どうなってる？</text>
+                  <rect x="160" y="22" width="100" height="232" rx="6" fill="#E6E9EF"/>
+                  <g fill="#9AA3B2"><rect x="172" y="38" width="76" height="6" rx="3"/><rect x="172" y="52" width="64" height="6" rx="3"/><rect x="172" y="66" width="76" height="6" rx="3"/><rect x="172" y="80" width="70" height="6" rx="3"/><rect x="172" y="94" width="76" height="6" rx="3"/><rect x="172" y="108" width="58" height="6" rx="3"/><rect x="172" y="122" width="76" height="6" rx="3"/><rect x="172" y="136" width="72" height="6" rx="3"/><rect x="172" y="150" width="76" height="6" rx="3"/><rect x="172" y="164" width="60" height="6" rx="3"/><rect x="172" y="178" width="76" height="6" rx="3"/><rect x="172" y="192" width="68" height="6" rx="3"/><rect x="172" y="206" width="76" height="6" rx="3"/><rect x="172" y="220" width="54" height="6" rx="3"/><rect x="172" y="234" width="76" height="6" rx="3"/></g>
+                  <use href="#robot" x="276" y="80" width="110" height="138"/>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>「このコード、どうなってる？」に、長い文章の山が返る<small>作者の動機も同じ（説明を頼むたびに文章の山を浴びて疲れた、と記事に書いている）</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="足した行と消した行が縦に長く並び、右の点線の地図には大きな疑問符">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <g font-size="16" font-weight="800" font-family="ui-monospace,Menlo,monospace">
+                    <rect x="20" y="20" width="220" height="22" rx="4" fill="#12302B"/><text x="30" y="37" fill="#36C2A8">+</text><rect x="50" y="28" width="150" height="6" rx="3" fill="#36C2A8" opacity=".6"/>
+                    <rect x="20" y="46" width="220" height="22" rx="4" fill="#3A1A1D"/><text x="30" y="63" fill="#FF6B6B">−</text><rect x="50" y="54" width="120" height="6" rx="3" fill="#FF6B6B" opacity=".6"/>
+                    <rect x="20" y="72" width="220" height="22" rx="4" fill="#12302B"/><text x="30" y="89" fill="#36C2A8">+</text><rect x="50" y="80" width="170" height="6" rx="3" fill="#36C2A8" opacity=".6"/>
+                    <rect x="20" y="98" width="220" height="22" rx="4" fill="#12302B"/><text x="30" y="115" fill="#36C2A8">+</text><rect x="50" y="106" width="96" height="6" rx="3" fill="#36C2A8" opacity=".6"/>
+                    <rect x="20" y="124" width="220" height="22" rx="4" fill="#3A1A1D"/><text x="30" y="141" fill="#FF6B6B">−</text><rect x="50" y="132" width="160" height="6" rx="3" fill="#FF6B6B" opacity=".6"/>
+                    <rect x="20" y="150" width="220" height="22" rx="4" fill="#12302B"/><text x="30" y="167" fill="#36C2A8">+</text><rect x="50" y="158" width="130" height="6" rx="3" fill="#36C2A8" opacity=".6"/>
+                    <rect x="20" y="176" width="220" height="22" rx="4" fill="#12302B"/><text x="30" y="193" fill="#36C2A8">+</text><rect x="50" y="184" width="176" height="6" rx="3" fill="#36C2A8" opacity=".6"/>
+                    <rect x="20" y="202" width="220" height="22" rx="4" fill="#3A1A1D"/><text x="30" y="219" fill="#FF6B6B">−</text><rect x="50" y="210" width="110" height="6" rx="3" fill="#FF6B6B" opacity=".6"/>
+                  </g>
+                  <text x="130" y="254" text-anchor="middle" font-size="15" fill="#9AA3B2">差分は行の一覧</text>
+                  <g fill="none" stroke="#5E6778" stroke-width="2" stroke-dasharray="5 5">
+                    <rect x="264" y="40" width="54" height="40" rx="6"/><rect x="328" y="40" width="54" height="40" rx="6"/><rect x="264" y="148" width="54" height="40" rx="6"/><rect x="328" y="148" width="54" height="40" rx="6"/>
+                  </g>
+                  <text x="323" y="134" text-anchor="middle" font-size="44" font-weight="800" fill="#FFB454">?</text>
+                  <text x="323" y="224" text-anchor="middle" font-size="15" fill="#9AA3B2">全体のどこ？</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>Claude が直したあと、差分は行の一覧。アプリ全体のどこが変わったかは見えない<small>並べて走らせた Claude の変更を、あとから見直すときに困る所</small></span></div>
+            </div>
+
+            <div class="rowlab after">Atlas を入れると</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="大きな箱の中に、画面・サーバー・データの 3 つの箱が矢印でつながっている。サーバーの箱は開いて、中のファイルが見えている">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <defs><marker id="ah2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9AA3B2"/></marker></defs>
+                  <rect x="12" y="14" width="376" height="242" rx="14" fill="#271F3A" stroke="#B48CFF" stroke-width="3"/>
+                  <text x="30" y="40" font-size="16" font-weight="800" fill="#B48CFF">自分のアプリ</text>
+                  <rect x="28" y="62" width="96" height="62" rx="10" fill="#16233D" stroke="#4F8CFF" stroke-width="3"/>
+                  <text x="76" y="99" text-anchor="middle" font-size="17" font-weight="800" fill="#E6E9EF">画面</text>
+                  <path d="M126 93h28" stroke="#9AA3B2" stroke-width="3" marker-end="url(#ah2)"/>
+                  <rect x="160" y="54" width="128" height="186" rx="10" fill="#12302B" stroke="#36C2A8" stroke-width="3"/>
+                  <text x="224" y="80" text-anchor="middle" font-size="17" font-weight="800" fill="#E6E9EF">サーバー</text>
+                  <g font-size="15" text-anchor="middle" fill="#E6E9EF">
+                    <rect x="174" y="94" width="100" height="36" rx="6" fill="#1B202B" stroke="#3A4250"/><text x="224" y="118">API</text>
+                    <rect x="174" y="140" width="100" height="36" rx="6" fill="#1B202B" stroke="#3A4250"/><text x="224" y="164">ログイン</text>
+                    <rect x="174" y="186" width="100" height="36" rx="6" fill="#1B202B" stroke="#3A4250"/><text x="224" y="210">定期の仕事</text>
+                  </g>
+                  <path d="M290 96h20" stroke="#9AA3B2" stroke-width="3" marker-end="url(#ah2)"/>
+                  <circle cx="289" cy="96" r="5" fill="#FFB454"/>
+                  <ellipse cx="346" cy="74" rx="30" ry="10" fill="#3A2A12" stroke="#FFB454" stroke-width="3"/>
+                  <path d="M316 74v76a30 10 0 0 0 60 0V74" fill="#3A2A12" stroke="#FFB454" stroke-width="3"/>
+                  <text x="348" y="134" text-anchor="middle" font-size="17" font-weight="800" fill="#E6E9EF">データ</text>
+                  <text x="346" y="186" text-anchor="middle" font-size="15" fill="#FFB454">表と鍵も</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>アプリが 1 つの箱になり、ダブルクリックでその場で開いていける<small>箱の分け方と短い説明は Claude が書き、ファイルの割り当て・import の矢印・表と外部キー・外のサービスは組み立て役が実物から足す</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="3 つの箱のうちサーバーの箱が光り、プラス 12 マイナス 3 と書いてある。下の時間の帯には灰色のコミットの点と紫の Claude の点が並び、選んだ紫の点から光る箱へ点線がのびている">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <rect x="24" y="30" width="96" height="62" rx="10" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/>
+                  <text x="72" y="67" text-anchor="middle" font-size="17" font-weight="800" fill="#9AA3B2">画面</text>
+                  <rect x="144" y="20" width="112" height="82" rx="12" fill="#36C2A8" opacity=".25"/>
+                  <rect x="152" y="28" width="96" height="66" rx="10" fill="#12302B" stroke="#36C2A8" stroke-width="4"/>
+                  <text x="200" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#E6E9EF">サーバー</text>
+                  <text x="200" y="82" text-anchor="middle" font-size="15" font-weight="800" fill="#36C2A8">+12 −3</text>
+                  <rect x="280" y="30" width="96" height="62" rx="10" fill="#3A2A12" stroke="#FFB454" stroke-width="2"/>
+                  <text x="328" y="67" text-anchor="middle" font-size="17" font-weight="800" fill="#9AA3B2">データ</text>
+                  <path d="M262 206L206 108" stroke="#B48CFF" stroke-width="3" stroke-dasharray="6 5"/>
+                  <text x="20" y="164" font-size="15" fill="#9AA3B2">コミット</text>
+                  <path d="M96 159h290" stroke="#3A4250" stroke-width="3"/>
+                  <g fill="#9AA3B2"><circle cx="116" cy="159" r="7"/><circle cx="176" cy="159" r="7"/><circle cx="238" cy="159" r="7"/><circle cx="318" cy="159" r="7"/><circle cx="370" cy="159" r="7"/></g>
+                  <text x="20" y="215" font-size="15" font-weight="700" fill="#B48CFF">Claude</text>
+                  <path d="M96 210h290" stroke="#3A4250" stroke-width="3"/>
+                  <g fill="#B48CFF"><circle cx="134" cy="210" r="7"/><circle cx="160" cy="210" r="7"/><circle cx="206" cy="210" r="7"/><circle cx="296" cy="210" r="7"/><circle cx="340" cy="210" r="7"/></g>
+                  <circle cx="262" cy="210" r="12" fill="#B48CFF" stroke="#F4F1FF" stroke-width="3"/>
+                  <text x="262" y="250" text-anchor="middle" font-size="15" fill="#E6E9EF">1 回の頼み（コミット前も）</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>頼むたびに紫の印が 1 つ増え、押すとその回に Claude が触った箱が光る<small>まだコミットしていない変更も、シェルからの書き換えも入る。箱を右クリックすると「これを説明して」などを Claude に聞ける（Artifact で開いたとき）</small></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>Codex が止めた 4 か所は、コードに実在した</h3>
+          <div class="win">
+            <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span>atlas（e3db7dd）の中。取り寄せて読んだだけ（審査: Claude は ok・Codex は ng）</span></div>
+            <div class="code">
+              <div class="ln"><span class="no"></span><span class="tx dim">skills/atlas/build.mjs 19 行</span><span></span></div>
+              <div class="ln hb"><span class="no">1</span><span class="tx">const repo = path.resolve(modelDir, (model.repo || "..").replace(/^~/, process.env.HOME));</span><span class="pill bad">外も読める</span></div>
+              <div class="ln"><span class="no"></span><span class="tx dim">build.mjs 726 行 → viewer.html 6 行の &lt;title&gt;</span><span></span></div>
+              <div class="ln hb"><span class="no">2</span><span class="tx">tpl.replace("/*__TITLE__*/", () =&gt; `${model.name} atlas`)</span><span class="pill bad">そのまま HTML に</span></div>
+              <div class="ln"><span class="no"></span><span class="tx dim">viewer.html 859 行（右クリックで聞くとき）</span><span></span></div>
+              <div class="ln ht"><span class="no">3</span><span class="tx">"…\n\nMAP\n" + context(askId) + (extra ? …) + (code.text ? "\n\n" + code.text : "")</span><span class="pill tool">指示とコードが地続き</span></div>
+              <div class="ln"><span class="no"></span><span class="tx dim">build.mjs 626 行（頼みの記録をページへ）</span><span></span></div>
+              <div class="ln ht"><span class="no">4</span><span class="tx">s: r.prompt || "(no prompt)"</span><span class="pill tool">頼みの文が入る</span></div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li><b>1 と 2</b>: 地図の設計図（<code>.atlas/model.json</code>）に細工があると、リポジトリの外のファイルを読み込んだり、地図のページで JavaScript が動いたりする。人のリポジトリを clone したときに起きうる（私の読み）。フックは model.json があるリポジトリで頼むたびに動く</li>
+            <li><b>3</b>: コードのコメントや文字列が、Claude への指示の文にそのまま並ぶ。区切りが無い</li>
+            <li><b>4</b>: 頼んだ文の先頭 500 字が地図のページに入り、<code>/atlas</code> はそのページを Artifact として公開する手順。README の「頼みは .git の中に残り、push されない」とずれる</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>地図の分け方は Claude が書く。自作アプリなら、下書きは 4 つの箱になった</h3>
+          <div class="split">
+            <div class="win">
+              <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span>.atlas/model.json（私が書いた下書き・一部）</span></div>
+              <div class="code">
+                <div class="ln"><span class="no">1</span><span class="tx">{ "id": "web", "name": "画面",</span><span></span></div>
+                <div class="ln"><span class="no">2</span><span class="tx dim">  "summary": "ビルドなしの素の JS と地図" },</span><span></span></div>
+                <div class="ln"><span class="no">3</span><span class="tx">{ "id": "worker", "name": "Worker",</span><span></span></div>
+                <div class="ln"><span class="no">4</span><span class="tx dim">  "summary": "ログインの確認と、読み書きの API" },</span><span></span></div>
+                <div class="ln"><span class="no">5</span><span class="tx">{ "id": "jobs", "name": "毎日の見回り",</span><span></span></div>
+                <div class="ln"><span class="no">6</span><span class="tx dim">  "summary": "Mac で動く、LLM を使わない確認" },</span><span></span></div>
+                <div class="ln"><span class="no">7</span><span class="tx">{ "id": "db", "kind": "datastore",</span><span></span></div>
+                <div class="ln"><span class="no">8</span><span class="tx dim">  "tables": true, "name": "データベース" }</span><span></span></div>
+              </div>
+            </div>
+            <div class="ans">
+              <div class="t">写しのアプリ（JS と SQL の 31 ファイル）</div>
+              <div class="who"><span class="big" style="color:var(--good)">4 箱</span><span>＋外のサービス 4 つ</span></div>
+              <div class="why">
+                <div><b>表</b>: 14 本のスキーマ変更から、組み立て役が 8 つの表を拾う作り（CREATE TABLE を読む）</div>
+                <div><b>矢印</b>: /api の呼び出しを矢印にするのは Next.js のときだけ。「画面 → Worker」は自分で書き足す</div>
+                <div><span class="f">組み立ては未実行</span>: build.mjs は審査で止めたので動かしていない</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/></svg><div><b>頼みの文とコードが、ページに載る</b><span>Artifact は非公開でも、共有した相手はコードを読める（README）。人のコードでは <code>--no-source</code> を付ける</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2.5"/><path d="M12 12l12 12M24 12L12 24" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/></svg><div><b>Dart は読めない</b><span>読めるのは JS/TS・Java/Kotlin・Python・C/C++・Go・Apex。Flutter のアプリは地図にならない</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="8" width="26" height="20" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M11 18h14M18 11v14" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/></svg><div><b>頼むたびに作業の丸ごとを写す</b><span>.gitignore に無い未追跡のファイルも、.git の中の refs/atlas に残り続ける</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="#FFB454" stroke-width="3"/><path d="M23 23l8 8" stroke="#FFB454" stroke-width="3.5" stroke-linecap="round"/></svg><div><i>1</i>止めた 4 か所を直した写し（題名を逃がす・repo 欄を使わない・頼みを入れない）を作り、審査をやり直す</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="6" width="26" height="24" rx="4" fill="#271F3A" stroke="#B48CFF" stroke-width="2"/><rect x="10" y="12" width="7" height="6" rx="1.5" fill="#4F8CFF"/><rect x="20" y="12" width="7" height="6" rx="1.5" fill="#36C2A8"/><rect x="15" y="21" width="7" height="5" rx="1.5" fill="#FFB454"/></svg><div><i>2</i>フックは入れず、スキルだけで、自作アプリの写しの地図を 1 枚作り、手元のファイルで開く</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="10" cy="26" r="4" fill="#B48CFF"/><circle cx="20" cy="26" r="4" fill="#B48CFF"/><circle cx="30" cy="26" r="4" fill="#5E6778"/><path d="M8 12h20" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/></svg><div><i>3</i>頼みごとの印が要るかを決めてから、フックを足す</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-12&amp;i=2&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>Atlas の止めた 4 か所を直した写しを審査し直し、通れば自作アプリの写しで地図を作る</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-12"><input type="hidden" name="i" value="2"><input type="hidden" name="m" value="dig">
+              <label for="q2">この記事を深掘りする</label>
+              <textarea id="q2" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://github.com/papapitufo/atlas">atlas のリポジトリ（README・e3db7dd・2026-12-11）</a>・<a href="https://www.robimoller.com/blog/article/2026/12/visualizing-code-helps-a-lot">作者の記事「Visualizing code helps a lot」</a>・<a href="https://news.ycombinator.com/item?id=50843876">Hacker News（2026-12-10・348 点）</a></p>
+        </section>
+      </article>
+
+      <!-- ================= 見送り ================= -->
+      <article class="item" id="skip">
+        <div class="tags"><span class="tag plain">見送り</span></div>
+        <h2 class="skiph">試そうとして止まったもの</h2>
+        <div class="skipl">
+          <div><b>Phonon の日本語の読み上げ</b><span>Mac・スマホ・ブラウザの CPU だけで動く読み上げに日本語が加わった（12/10・1 言語 約 4,000 万パラメータ・短い録音から声をまねる）。日本語のモデルを取り寄せようとしたら、Hugging Face のログインと利用条件への同意が要り、止めた。条件は非商用（CC BY-NC 4.0）</span></div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-jump]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var t=document.getElementById(a.getAttribute('data-jump')); if(!t) return;
+      e.preventDefault();
+      t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
