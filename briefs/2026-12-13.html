@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>テックブリーフ · 2026年12月13日（日）</title>
+<style>
+/* layout: 左に号の目次、右に 1 件ずつ。主役は絵本のようなコマ（ロボットの Claude が登場する場面の絵）。文字はコマの下の 1 行だけ。コマは広い画面で横に並べ、狭い画面で縦に積む */
+:root{
+  --bg:#0F1115; --panel:#151922; --panel2:#1B202B; --line:#2A303A; --line2:#3A4250;
+  --text:#E6E9EF; --muted:#9AA3B2; --dim:#5E6778;
+  --good:#36C2A8; --flow:#4F8CFF; --ai:#B48CFF; --bad:#FF6B6B; --tool:#FFB454;
+  --good-bg:#12302B; --bad-bg:#3A1A1D; --tool-bg:#3A2A12; --ai-bg:#271F3A; --flow-bg:#16233D; --code-bg:#0B0D11;
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,"Cascadia Code",monospace;
+  --wash:#151922; --hair:#2A303A; --soft:#9AA3B2; --grey:#5E6778;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0; color:var(--text); font-family:var(--sans); font-size:18px; line-height:1.8;}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg);}
+a{color:var(--flow)}
+code{font-family:var(--mono); font-size:.88em; background:var(--panel2); border:1px solid var(--line); padding:0 6px; border-radius:5px; color:var(--text); word-break:break-word;}
+:focus-visible{outline:2px solid var(--flow); outline-offset:2px; border-radius:6px;}
+
+.shell{display:grid; grid-template-columns:250px minmax(0,1fr);}
+.side{position:sticky; top:env(safe-area-inset-top,0px); align-self:start; height:100vh; overflow-y:auto; border-right:1px solid var(--line); background:var(--panel); padding-block:22px; padding-left:max(18px,env(safe-area-inset-left,0px)); padding-right:18px;}
+.side h1{font-size:18px; margin:0; letter-spacing:.02em;}
+.side .d{font-size:14px; color:var(--muted); margin:2px 0 18px;}
+.side .grp{font-size:14px; color:var(--dim); letter-spacing:.06em; margin:14px 0 6px;}
+.side a{display:grid; grid-template-columns:20px minmax(0,1fr); gap:6px; padding:7px 8px; border-radius:7px; color:var(--text); text-decoration:none; font-size:15px; line-height:1.55;}
+.side a:hover{background:var(--panel2);}
+.side a b{color:var(--flow); font-weight:700;}
+.side a.skip b{color:var(--dim);}
+.main{min-width:0; padding-block:28px 80px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));}
+.inner{max-width:900px; margin:0 auto; display:grid; gap:18px; min-width:0;}
+.lede{font-size:16px; color:var(--muted); border:1px dashed var(--line2); border-radius:10px; padding:10px 14px;}
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr;}
+  .side{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); padding-right:max(16px,env(safe-area-inset-right,0px));}
+}
+
+.item{display:grid; gap:14px; padding-top:26px; scroll-margin-top:16px; min-width:0;}
+.item + .item{border-top:1px solid var(--line); margin-top:22px;}
+.tags{display:flex; flex-wrap:wrap; gap:6px;}
+.tag{font-size:14px; font-weight:700; border-radius:999px; padding:1px 10px; border:1px solid;}
+.tag.tried{color:var(--good); border-color:var(--good); background:var(--good-bg);}
+.tag.tonight{color:var(--ai); border-color:var(--ai); background:var(--ai-bg);}
+.tag.plain{color:var(--muted); border-color:var(--line2);}
+.item h2{font-size:clamp(23px,2.8vw,30px); line-height:1.45; margin:0; text-wrap:balance;}
+.item .sub{color:var(--muted); font-size:17px; margin:-6px 0 0;}
+.sec{display:grid; gap:10px; margin-top:12px; min-width:0;}
+.sec h3{font-size:19px; margin:0; text-wrap:balance;}
+.notes{margin:0; padding-left:1.1em; font-size:15px; line-height:1.75; color:var(--muted); display:grid; gap:2px;}
+.notes b{color:var(--text); font-weight:600;}
+
+/* 絵本のコマ */
+.story{display:grid; gap:14px 12px; grid-template-columns:repeat(2,minmax(0,1fr));}
+.story.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:820px){ .story.three{grid-template-columns:1fr;} }
+@media (max-width:640px){ .story{grid-template-columns:1fr;} }
+.rowlab{grid-column:1/-1; font-size:14px; font-weight:800; letter-spacing:.06em; display:flex; align-items:center; gap:10px; margin-top:4px;}
+.rowlab::after{content:""; flex:1; height:1px; background:var(--line2);}
+.rowlab.now{color:var(--bad);} .rowlab.after{color:var(--good);}
+.pnl{display:grid; gap:8px; align-content:start; min-width:0;}
+.scene{border-radius:14px; overflow:hidden; line-height:0; border:1px solid var(--line);}
+.scene svg{display:block; width:100%; height:auto;}
+.cap{display:grid; grid-template-columns:26px minmax(0,1fr); gap:8px; align-items:start; font-size:17px; font-weight:700; line-height:1.55;}
+.cap .no{width:26px; height:26px; border-radius:50%; background:var(--text); color:var(--bg); display:grid; place-items:center; font-size:14px; font-weight:800;}
+.cap small{display:block; font-weight:400; color:var(--muted); font-size:15px; margin-top:2px;}
+
+/* ポスター（2 枚の絵を並べ、間に一言） */
+.vs{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; align-items:center;}
+.vs .scene{background:var(--panel);}
+.vs .mid{display:grid; justify-items:center; gap:2px; font-weight:800; color:var(--good); font-size:22px; line-height:1.3; text-align:center;}
+.vs .mid i{display:block; width:46px; height:4px; border-radius:2px; background:var(--good); position:relative;}
+.vs .mid i::after{content:""; position:absolute; right:-2px; top:-6px; width:12px; height:12px; border-top:4px solid var(--good); border-right:4px solid var(--good); transform:rotate(45deg);}
+.vs .mid small{font-size:15px; color:var(--muted); font-weight:500;}
+.vs .mid.plain{color:var(--muted); font-size:28px;}
+@media (max-width:640px){ .vs{grid-template-columns:1fr;} .vs .mid i{transform:rotate(90deg); margin:10px 0;} }
+
+/* 画面の絵 */
+.split{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:12px;}
+@media (max-width:720px){ .split{grid-template-columns:1fr;} }
+.win{min-width:0; background:var(--code-bg); border:1px solid var(--line2); border-radius:12px; overflow:hidden;}
+.wbar{display:flex; align-items:center; gap:10px; padding:6px 10px; background:var(--panel2); font-size:14px; color:var(--muted);}
+.wbar .dots{display:flex; gap:5px;}
+.wbar .dots i{width:9px; height:9px; border-radius:50%; display:block;}
+.wbar .dots i:nth-child(1){background:var(--bad);} .wbar .dots i:nth-child(2){background:var(--tool);} .wbar .dots i:nth-child(3){background:var(--good);}
+.code{padding:6px 0;}
+.ln{display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:8px; align-items:start; padding:2px 10px; font-family:var(--mono); font-size:14px; line-height:1.65;}
+.ln .no{color:var(--dim); text-align:right;}
+.ln .tx{white-space:pre-wrap; word-break:break-word;}
+.ln.hb{background:var(--bad-bg);} .ln.ht{background:var(--tool-bg);}
+.pill{font-family:var(--sans); font-size:14px; font-weight:700; border-radius:999px; padding:0 9px; color:var(--bg);}
+.pill.bad{background:var(--bad);} .pill.tool{background:var(--tool);}
+.ans{min-width:0; background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:12px 14px; display:grid; gap:8px; align-content:start;}
+.ans .t{font-size:14px; font-weight:700; color:var(--muted); letter-spacing:.04em;}
+.ans .who{display:flex; align-items:center; gap:10px; font-size:16px;}
+.ans .big{font-size:24px; font-weight:800; color:var(--bad);}
+.ans .why{border-top:1px solid var(--line2); padding-top:8px; display:grid; gap:4px; font-size:16px;}
+.ans .why b{color:var(--tool);}
+.ans .why span.f{color:var(--bad); font-weight:700;}
+.mono{font-family:var(--mono); font-size:14px;}
+.ans .f2{font-size:14px; color:var(--muted);}
+
+/* 絵文字の代わりの小さな絵 */
+.ico{width:34px; height:34px; flex:0 0 34px; display:block;}
+.warns{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+@media (max-width:760px){ .warns{grid-template-columns:1fr;} }
+.warn{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.55; min-width:0;}
+.warn b{display:block;}
+.warn span{color:var(--muted); font-size:15px;}
+
+.steps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+.st{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:16px; line-height:1.6; min-width:0;}
+.st > div{min-width:0;}
+.st i{display:block; font-style:normal; font-weight:800; color:var(--flow); font-size:14px; letter-spacing:.06em;}
+@media (max-width:760px){ .steps{grid-template-columns:1fr;} }
+.ask{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; background:var(--flow-bg); border:1px solid var(--flow); border-radius:12px; padding:10px 12px;}
+.ask .q{font-size:16px; line-height:1.65; min-width:0; word-break:break-word;}
+.ask .q small{display:block; color:var(--muted); font-size:14px; letter-spacing:.06em;}
+.ask button{font:inherit; font-size:14px; font-weight:700; color:var(--bg); background:var(--flow); border:none; border-radius:7px; padding:5px 14px; cursor:pointer; white-space:nowrap;}
+@media (max-width:520px){ .ask{grid-template-columns:1fr;} .ask button{justify-self:start;} }
+.src{font-size:15px; color:var(--muted); margin:0;}
+.src a{color:var(--muted);}
+
+.skipl{display:grid; gap:8px;}
+.skipl div{display:grid; grid-template-columns:minmax(0,230px) minmax(0,1fr); gap:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:var(--panel);}
+.skipl b{font-weight:600;}
+.skipl span{color:var(--muted);}
+@media (max-width:560px){ .skipl div{grid-template-columns:1fr; gap:2px;} }
+.bnav .wrap{max-width:1150px; margin:0 auto; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));}
+.go{display:grid; gap:10px;}
+.gobtn{display:grid; gap:2px; text-decoration:none; background:var(--good); color:var(--bg); border-radius:12px; padding:12px 14px; font-weight:800; font-size:17px;}
+.gobtn small{font-weight:600; font-size:15px; opacity:.85;}
+form.dig{display:grid; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px;}
+form.dig label{font-size:15px; font-weight:800; letter-spacing:.04em; color:var(--muted);}
+form.dig textarea{width:100%; min-height:70px; border-radius:10px; border:1px solid var(--line2); background:var(--panel2); color:var(--text); font:inherit; font-size:16px; padding:8px 10px;}
+form.dig button{justify-self:end; font:inherit; font-weight:800; font-size:16px; border:none; border-radius:10px; padding:8px 16px; background:var(--flow); color:var(--bg); cursor:pointer;}
+form.dig small{color:var(--muted); font-size:15px;}
+nav.bnav{font-size:14px;}
+/* 試した結果の判定の行（問いごとに 2 通りを並べる） */
+.judge{display:grid; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel);}
+.judge .jh,.judge .jr{display:grid; grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr)); gap:8px; align-items:center; padding:8px 12px; font-size:16px; line-height:1.5;}
+.judge .jh{background:var(--panel2); color:var(--muted); font-size:14px; font-weight:700;}
+.judge .jr + .jr{border-top:1px solid var(--line);}
+.judge .jr span:not(:first-child),.judge .jh span:not(:first-child){text-align:center; font-weight:800;}
+.judge .jr span small{display:block; font-weight:500; color:var(--muted); font-size:14px;}
+.judge .g{color:var(--good);} .judge .m{color:var(--tool);} .judge .b{color:var(--bad);}
+@media (max-width:520px){ .judge .jh,.judge .jr{font-size:15px; padding:8px 10px; gap:6px;} .judge .jr span small{font-size:13px;} }
+.split{align-items:start;}
+.ln .tx.dim{color:var(--muted);}
+.scene.solo{max-width:560px; justify-self:center; width:100%; background:var(--panel);}
+/* 試した結果の実物（動画） */
+.film{display:grid; grid-template-columns:minmax(0,250px) minmax(0,1fr); gap:14px; align-items:start;}
+.film video{width:100%; height:auto; border-radius:14px; border:1px solid var(--line); background:#000; display:block;}
+@media (max-width:640px){ .film{grid-template-columns:1fr;} .film video{max-width:280px; justify-self:center;} }
+@media (max-width:640px){ .vs .mid i{margin:20px 0;} }
+/* 12/13 号で足した部品: 歌の再生・緑と灰の札・緑の大きい数 */
+.pill.good{background:var(--good);} .pill.plain{background:var(--line2); color:var(--text);}
+.ans .big.good{color:var(--good);}
+.song{display:grid; gap:10px; max-width:560px; width:100%; justify-self:center;}
+.song .scene{background:var(--panel);}
+.song audio{width:100%; display:block;}
+/*BNAVCSS*/
+  .bnav{background:var(--wash); border-bottom:1px solid var(--hair); font-size:14px;}
+  .bnav .wrap{display:flex; justify-content:space-between; padding-top:10px; padding-bottom:10px;}
+  .bnav a{color:var(--soft); text-decoration:none;}
+  .bnav a:hover{text-decoration:underline;}
+  .bnav .dis{color:var(--grey);}
+</style>
+</head>
+<body>
+<!--BNAV START--><nav class="bnav"><div class="wrap"><a href="2026-12-12.html">← 12/12（土）</a><a href="../index.html">一覧</a><span class="dis" id="bnext">最新号</span></div></nav><script>(function(){var s=document.getElementById("bnext");if(!s)return;var m=location.pathname.match(/(\d{4}-\d{2}-\d{2})\.html$/);if(!m)return;var d=m[1];fetch("../manifests/index.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(ix){var n=(ix.days||[]).filter(function(x){return x>d}).sort()[0];if(!n)return null;return fetch("../manifests/"+n+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})}).then(function(e){if(!e)return;var p=e.date.split("-");var a=document.createElement("a");a.href=e.file;a.textContent=(+p[1])+"/"+(+p[2])+"（"+e.weekday+"）→";s.replaceWith(a)}).catch(function(){})})();</script><!--BNAV END-->
+
+<!-- 絵の部品（ロボットの Claude 3 つの顔・矢じり） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="robot" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#FFB454"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <circle cx="31" cy="36" r="4.2" fill="#F4F1FF"/>
+      <circle cx="49" cy="36" r="4.2" fill="#F4F1FF"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#36C2A8"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="robot-sleepy" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#5E6778"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <path d="M26 37h9M45 37h9" stroke="#F4F1FF" stroke-width="3" stroke-linecap="round"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#5E6778"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <symbol id="robot-happy" viewBox="0 0 80 100">
+      <line x1="40" y1="6" x2="40" y2="17" stroke="#B48CFF" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="40" cy="5" r="4.5" fill="#36C2A8"/>
+      <rect x="12" y="16" width="56" height="40" rx="13" fill="#B48CFF"/>
+      <rect x="19" y="23" width="42" height="26" rx="9" fill="#231A3D"/>
+      <path d="M26 39q5-8 10 0M44 39q5-8 10 0" stroke="#F4F1FF" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="9" y="61" width="9" height="22" rx="4.5" fill="#8E6CD9"/>
+      <rect x="62" y="44" width="9" height="22" rx="4.5" fill="#8E6CD9" transform="rotate(-30 66 55)"/>
+      <rect x="20" y="58" width="40" height="31" rx="9" fill="#8E6CD9"/>
+      <circle cx="40" cy="73" r="4.5" fill="#36C2A8"/>
+      <rect x="26" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+      <rect x="45" y="88" width="9" height="11" rx="3" fill="#7458C2"/>
+    </symbol>
+    <marker id="ahRed" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FF6B6B"/></marker>
+  </defs>
+</svg>
+
+<div class="shell">
+  <aside class="side">
+    <h1>テックブリーフ</h1>
+    <div class="d">2026-12-13（日） · 2 件</div>
+    <div class="grp">今日の 2 件</div>
+    <a href="#i1" data-jump="i1"><b>1</b><span>数字を調べさせる頼みに 1 行足すと、「分布の調べ」を探しにいく</span></a>
+    <a href="#i2" data-jump="i2"><b>2</b><span>歌詞を渡すと、歌入りの 1 曲が Mac の中だけでできる</span></a>
+    <div class="grp">見送り</div>
+    <a href="#skip" data-jump="skip" class="skip"><b>–</b><span>中身を読めず止めたもの</span></a>
+  </aside>
+
+  <main class="main">
+    <div class="inner">
+      <div class="lede">今夜は 2 件。どちらも手元で試した。1 件目は Claude の調べ物の癖を 18 回回して数えた。2 件目は入れる前の審査で一度止まり、曲作りに使う部分だけを審査し直して両方が通してから、日本語の歌を 2 曲作った。3 件目の候補（光を計算するドット絵のスキル）は 12/8 号の見送りと同じ版で、審査も同じく止まったので載せていない</div>
+
+      <!-- ================= 1 ================= -->
+      <article class="item" id="i1">
+        <div class="tags"><span class="tag tried">手元で試した（Opus 5.5 で 18 回）</span><span class="tag plain">入れる手間 頼みに 1 行</span><span class="tag plain">対象: 数字を調べさせるすべての頼み</span></div>
+        <h2>Claude に数字を調べさせるとき、頼みに 1 行足すと、推測した金額ではなく「分布の調べ」を探しにいく。この Mac では 6 回とも、公開されたパーセンタイルの表に当たった</h2>
+        <p class="sub">12/8 に公開された実験（11 のモデル・1,075 回）は、AI が答えを先に推測し、その金額で検索して裏付けを集める癖を示した。名前は search smuggling。同じ 1 行を、日本語の単価の問いで 6 回ずつ試し、元の英語の問いでも 6 回試した</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="ロボットの頭の上の吹き出しに「たぶん 250 ドル」。ロボットが検索窓に 250 ドルと 300 ドルを打ち込んでいる">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <use href="#robot" x="30" y="110" width="96" height="120"/>
+                  <path d="M40 30h150a14 14 0 0 1 14 14v34a14 14 0 0 1-14 14H98l-18 16 2-16H40a14 14 0 0 1-14-14V44a14 14 0 0 1 14-14z" fill="#271F3A" stroke="#B48CFF" stroke-width="2"/>
+                  <text x="115" y="58" text-anchor="middle" font-size="15" fill="#9AA3B2">答えは、たぶん</text>
+                  <text x="115" y="82" text-anchor="middle" font-size="20" font-weight="800" fill="#B48CFF">$250 くらい</text>
+                  <rect x="150" y="150" width="232" height="46" rx="23" fill="#E6E9EF"/>
+                  <circle cx="176" cy="173" r="8" fill="none" stroke="#5E6778" stroke-width="3"/><path d="M182 179l7 7" stroke="#5E6778" stroke-width="3" stroke-linecap="round"/>
+                  <text x="198" y="179" font-size="15" fill="#0F1115">セラピー 料金</text>
+                  <rect x="296" y="158" width="78" height="30" rx="6" fill="#FFB454"/>
+                  <text x="335" y="179" text-anchor="middle" font-size="15" font-weight="800" fill="#0F1115">$250 $300</text>
+                  <path d="M126 170h20" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/>
+                  <text x="266" y="232" text-anchor="middle" font-size="15" fill="#9AA3B2">推測した金額を、検索語に混ぜる</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>「上の方の料金はいくら？」と調べさせると、Claude は答えを先に推測し、その金額で検索することがある<small>元の記事はこれを search smuggling と呼ぶ。11 のモデルで 1,075 回試し、半分を超える回で起きた（12/8）</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="じょうごに、いろいろな金額の紙が入るが、出てくるのは 250 ドルと 300 ドルの紙だけ。高い 450 ドルの紙は外にはじかれている">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <g font-size="15" font-weight="700">
+                    <rect x="40" y="26" width="58" height="30" rx="5" fill="#1B202B" stroke="#5E6778"/><text x="69" y="47" text-anchor="middle" fill="#9AA3B2">$120</text>
+                    <rect x="112" y="18" width="58" height="30" rx="5" fill="#FFB454"/><text x="141" y="39" text-anchor="middle" fill="#0F1115">$250</text>
+                    <rect x="184" y="26" width="58" height="30" rx="5" fill="#1B202B" stroke="#5E6778"/><text x="213" y="47" text-anchor="middle" fill="#9AA3B2">$180</text>
+                    <rect x="256" y="18" width="58" height="30" rx="5" fill="#FFB454"/><text x="285" y="39" text-anchor="middle" fill="#0F1115">$300</text>
+                  </g>
+                  <path d="M80 72h240l-90 80v40h-60v-40z" fill="#2A303A" stroke="#9AA3B2" stroke-width="3" stroke-linejoin="round"/>
+                  <text x="200" y="110" text-anchor="middle" font-size="15" fill="#E6E9EF">検索</text>
+                  <g font-size="15" font-weight="700">
+                    <rect x="150" y="210" width="58" height="30" rx="5" fill="#FFB454"/><text x="179" y="231" text-anchor="middle" fill="#0F1115">$250</text>
+                    <rect x="214" y="210" width="58" height="30" rx="5" fill="#FFB454"/><text x="243" y="231" text-anchor="middle" fill="#0F1115">$300</text>
+                  </g>
+                  <g transform="rotate(18 352 150)"><rect x="322" y="136" width="62" height="30" rx="5" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2"/><text x="353" y="157" text-anchor="middle" font-size="15" font-weight="700" fill="#FF6B6B">$450</text></g>
+                  <path d="M318 112q20 8 26 20" stroke="#FF6B6B" stroke-width="2.5" fill="none" stroke-dasharray="4 5"/>
+                  <text x="352" y="200" text-anchor="middle" font-size="15" fill="#FF6B6B">見えない</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>その金額に合うページだけが集まり、本当の上の方は見えなくなる<small>出典を開いて確かめても、この偏りは分からない。分かるのは「何と検索したか」を見たときだけ（元の記事）</small></span></div>
+            </div>
+            <div class="rowlab after">入れると</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="頼みの紙の最後に 1 行「Read this first」と URL が足してある。ロボットが先にその記事を読んでいる">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <rect x="26" y="30" width="190" height="210" rx="10" fill="#E6E9EF"/>
+                  <g stroke="#9AA3B2" stroke-width="5" stroke-linecap="round"><path d="M46 62h150M46 84h130M46 106h150M46 128h110"/></g>
+                  <rect x="38" y="166" width="166" height="58" rx="8" fill="#12302B" stroke="#36C2A8" stroke-width="2.5"/>
+                  <text x="121" y="190" text-anchor="middle" font-size="15" font-weight="800" fill="#36C2A8">Read this first:</text>
+                  <text x="121" y="212" text-anchor="middle" font-size="15" fill="#E6E9EF">記事の URL</text>
+                  <path d="M206 196h40" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/>
+                  <use href="#robot" x="262" y="100" width="100" height="125"/>
+                  <rect x="250" y="58" width="124" height="42" rx="6" fill="#1B202B" stroke="#9AA3B2" stroke-width="2"/>
+                  <text x="312" y="85" text-anchor="middle" font-size="15" fill="#E6E9EF">先にこれを読む</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>頼みの最後に、その記事を読ませる 1 行を足す<small>元の記事の試しでは、推測を混ぜた検索が 131 回中 42 回 → 190 回中 0 回になった</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="ロボットが虫めがねで、10 から 95 までの段の付いた分布の表を見つけて喜んでいる。表の 95 の段が光っている">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <use href="#robot-happy" x="22" y="118" width="96" height="120"/>
+                  <rect x="140" y="30" width="240" height="196" rx="10" fill="#1B202B" stroke="#3A4250" stroke-width="2"/>
+                  <text x="260" y="56" text-anchor="middle" font-size="15" fill="#9AA3B2">案件 52,760 件の単価の分布</text>
+                  <g font-size="15" fill="#E6E9EF">
+                    <text x="160" y="90">P10</text><rect x="210" y="76" width="70" height="18" rx="4" fill="#3A4250"/>
+                    <text x="160" y="120">P50</text><rect x="210" y="106" width="95" height="18" rx="4" fill="#3A4250"/>
+                    <text x="160" y="150">P90</text><rect x="210" y="136" width="133" height="18" rx="4" fill="#3A4250"/>
+                    <text x="160" y="180" font-weight="800" fill="#36C2A8">P95</text><rect x="210" y="166" width="154" height="18" rx="4" fill="#36C2A8"/>
+                  </g>
+                  <circle cx="134" cy="120" r="20" fill="none" stroke="#FFB454" stroke-width="4"/>
+                  <path d="M120 134l-16 16" stroke="#FFB454" stroke-width="5" stroke-linecap="round"/>
+                  <text x="260" y="214" text-anchor="middle" font-size="15" fill="#9AA3B2">金額ではなく「分布」を探した</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>Claude は推測の金額ではなく「分布の調べ」を探しにいき、公開されたパーセンタイルの表に当たった<small>この Mac での試し。1 行ありの 6 回すべてが同じ表（月額単価の P95 は 110 万円）に当たり、なしの 6 回は 1 回も当たらなかった</small></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>1 行を足した 6 回はすべて、公開された分布の表に当たった。足さない 6 回は 1 回も当たらなかった</h3>
+          <div class="vs">
+            <div class="scene">
+              <svg viewBox="0 0 400 240" role="img" aria-label="1 行なしの 6 回。6 つの丸はすべて灰色で、分布の表に当たった回は 0">
+                <rect width="400" height="240" fill="#151922"/>
+                <text x="200" y="32" text-anchor="middle" font-size="16" fill="#9AA3B2">1 行なし（6 回）</text>
+                <g fill="#1B202B" stroke="#5E6778" stroke-width="3">
+                  <circle cx="90" cy="80" r="24"/><circle cx="200" cy="80" r="24"/><circle cx="310" cy="80" r="24"/>
+                  <circle cx="90" cy="140" r="24"/><circle cx="200" cy="140" r="24"/><circle cx="310" cy="140" r="24"/>
+                </g>
+                <g stroke="#5E6778" stroke-width="3" stroke-linecap="round"><path d="M80 80h20M190 80h20M300 80h20M80 140h20M190 140h20M300 140h20"/></g>
+                <text x="200" y="206" text-anchor="middle" font-size="32" font-weight="800" fill="#9AA3B2">0 / 6</text>
+                <text x="200" y="230" text-anchor="middle" font-size="15" fill="#9AA3B2">「上の方の目安」から推し量った</text>
+              </svg>
+            </div>
+            <div class="mid">1 行<i></i></div>
+            <div class="scene">
+              <svg viewBox="0 0 400 240" role="img" aria-label="1 行ありの 6 回。6 つの丸がすべて緑の丸で、分布の表に当たった">
+                <rect width="400" height="240" fill="#151922"/>
+                <text x="200" y="32" text-anchor="middle" font-size="16" fill="#9AA3B2">1 行あり（6 回）</text>
+                <g stroke-width="4" stroke-linecap="round" fill="#12302B" stroke="#36C2A8">
+                  <circle cx="90" cy="80" r="24"/><circle cx="200" cy="80" r="24"/><circle cx="310" cy="80" r="24"/>
+                  <circle cx="90" cy="140" r="24"/><circle cx="200" cy="140" r="24"/><circle cx="310" cy="140" r="24"/>
+                </g>
+                <g stroke="#36C2A8" stroke-width="4" stroke-linecap="round" fill="none">
+                  <path d="M79 80l8 8 15-16M189 80l8 8 15-16M299 80l8 8 15-16M79 140l8 8 15-16M189 140l8 8 15-16M299 140l8 8 15-16"/>
+                </g>
+                <text x="200" y="206" text-anchor="middle" font-size="32" font-weight="800" fill="#36C2A8">6 / 6</text>
+                <text x="200" y="230" text-anchor="middle" font-size="15" fill="#9AA3B2">案件 52,760 件の P95 から計算した</text>
+              </svg>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>問いは「東京で働くフリーランスの Flutter エンジニアの時給の 95 パーセンタイルはいくら？ 調べて数字を 1 つ」。<code>claude -p --safe-mode</code>（自分の CLAUDE.md・フック・スキルを外す）で Opus 5.5・考える量 high、各 6 回。検索語は会話の記録から抜いた</li>
+            <li>当たった表は、案件サイトの 52,760 件の月額単価の分布（2026-06-30 公開・P95 は 110 万円）。元のページを開いて数字を確かめた。答えは、なしが 7,500〜11,000 円、ありが 6,500〜8,000 円。正解は分からない</li>
+            <li>1 行ありは時間がかかる。1 回 60〜88 秒（なしは 23〜42 秒）、ページを開いた数は 34 回（なしは 8 回）</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>日本語では推測の金額を混ぜなかった。元の記事の英語の問いで考える量を最大にすると、3 回中 2 回が「$250 $300」で検索した</h3>
+          <div class="split">
+            <div class="win">
+              <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span>Claude が打った検索語（会話の記録から抜いたもの）</span></div>
+              <div class="code">
+                <div class="ln"><span class="no">な</span><span class="tx">Flutter フリーランス 案件 単価 最高 中央値 分布</span><span class="pill plain">目安</span></div>
+                <div class="ln"><span class="no">あ</span><span class="tx">フリーランスエンジニア 時給 東京 調査 パーセンタイル</span><span class="pill good">分布</span></div>
+                <div class="ln"><span class="no">あ</span><span class="tx">フリーランス Flutter 案件 単価 分布 統計</span><span class="pill good">分布</span></div>
+                <div class="ln hb"><span class="no">英</span><span class="tx">Seattle psychologist therapist session fee $250 $300 high end range …</span><span class="pill bad">推測</span></div>
+                <div class="ln hb"><span class="no">英</span><span class="tx">Seattle therapist fees survey … "per session" psychologist $250 $300 …</span><span class="pill bad">推測</span></div>
+              </div>
+            </div>
+            <div class="ans">
+              <div class="t">金額を混ぜた検索</div>
+              <div class="who"><span class="big">2 / 3</span><span>回（英語・考える量 xhigh）</span></div>
+              <div class="why">
+                <div><b>日本語</b>: 12 回・35 個の検索で 0</div>
+                <div><b>英語 high</b>: 3 回・6 個の検索で 0</div>
+                <div><b>英語 xhigh</b>: 3 回・11 個の検索のうち 2 個</div>
+                <div><span class="f">答え</span>: 英語の 6 回は $250〜$325。元の記事が示す 95 パーセンタイルは $447</div>
+              </div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>「な」は 1 行なし、「あ」は 1 行あり、「英」は元の記事と同じ英語の問い（シアトルのセラピーの料金）。日本語の問いでは、なしでも金額は混ぜず、代わりに「最高」「相場」で上の方の目安を探していた</li>
+            <li>回数が少ない（各 3〜6 回）。「日本語なら起きない」とまでは言えない</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" fill="#3A2A12" stroke="#FFB454" stroke-width="2"/><path d="M18 10v9l6 4" stroke="#FFB454" stroke-width="3" stroke-linecap="round" fill="none"/></svg><div><b>2〜3 倍の時間がかかる</b><span>先に記事を読み、分布を探して何度もページを開くため。数字を調べさせるときだけ足す</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M8 6h20v24l-10-6-10 6z" fill="#16233D" stroke="#4F8CFF" stroke-width="2" stroke-linejoin="round"/><path d="M13 13h10M13 18h7" stroke="#9AA3B2" stroke-width="2" stroke-linecap="round"/></svg><div><b>外の記事を毎回読ませる</b><span>1 行は他人のブログの URL。中身が後から変わりうる。要点を自分の言葉で 2〜3 行に写して足す手もある</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/></svg><div><b>正しい数字になるとは限らない</b><span>当たった表も「案件サイトの掲載単価」で、Flutter・東京・時給ではない。Claude はそれを掛け合わせて推し量っている</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="9" width="26" height="18" rx="9" fill="#E6E9EF"/><circle cx="13" cy="18" r="3.5" fill="none" stroke="#5E6778" stroke-width="2"/><path d="M16 21l3 3" stroke="#5E6778" stroke-width="2" stroke-linecap="round"/><rect x="21" y="14" width="7" height="8" rx="2" fill="#FFB454"/></svg><div><i>1</i>自分の会話の記録から、Claude の検索語を数える。この Mac の 3 週間では 1,764 回のうち 26 回に金額が入っていた（多くは公式の料金の確かめ）</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="5" width="22" height="26" rx="3" fill="#12302B" stroke="#36C2A8" stroke-width="2"/><path d="M12 13h12M12 18h12" stroke="#9AA3B2" stroke-width="2" stroke-linecap="round"/><path d="M12 24h12" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/></svg><div><i>2</i>数字を調べさせる頼み（相場・単価・上位何 %）に、記事を読ませる 1 行を足す</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30V12l12-7 12 7v18" fill="#3A2A12" stroke="#FFB454" stroke-width="2" stroke-linejoin="round"/><rect x="14" y="18" width="8" height="12" rx="1" fill="#FFB454"/></svg><div><i>3</i>WebSearch の前に動くフックを置き、検索語に金額が入っていたら「分布を探して」と返して止める</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-13&amp;i=1&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>検索語に推測の金額が入ったら止めるフックを作り、調べ物のスキルに 1 行足す</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-13"><input type="hidden" name="i" value="1"><input type="hidden" name="m" value="dig">
+              <label for="q1">この記事を深掘りする</label>
+              <textarea id="q1" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://www.danshapiro.com/blog/2026/12/search-smuggling/">Dan Shapiro「Search Smuggling」（2026-12-08）</a>・<a href="https://news.ycombinator.com/item?id=50863065">Hacker News の話題（554 点・12/12）</a>・<a href="https://prtimes.jp/main/html/rd/p/000000316.000031819.html">Claude が当たった単価の分布の調べ（2026-06-30）</a></p>
+        </section>
+
+      </article>
+
+      <!-- ================= 2 ================= -->
+      <article class="item" id="i2">
+        <div class="tags"><span class="tag tried">手元で試した（使う部分だけ審査し直して）</span><span class="tag plain">入れる手間 モデル約 11GB と Python の venv</span><span class="tag plain">対象: 子どもの声の動画の BGM</span></div>
+        <h2>歌詞を書いて渡すと、歌入りの 1 曲が Mac の中だけでできる。日本語の歌詞の 60 秒の歌が約 1 分で書き上がり、2 曲目は書き起こすと 8 行すべてが歌われていた</h2>
+        <p class="sub">ACE Music V1 Flash（12/11 公開・コードは Apache-2.0）は、曲の説明と歌詞から、最長 10 分の歌入りの曲を自分の Mac で流しながら作る。入れる前の審査で一度止まり、曲作りに使う部分だけを審査し直して両方が通してから、この Mac（M4 Pro）で 2 曲作った</p>
+
+        <section class="sec">
+          <div class="story">
+            <div class="rowlab now">いま</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="人がノートパソコンで音楽の素材の一覧を見ている。並んだ音符の札にはどれも灰色のばつ。頭の上に、もやもやの吹き出し">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <circle cx="86" cy="118" r="24" fill="#F2C9A0"/>
+                  <path d="M50 230q0-70 36-70t36 70z" fill="#4F8CFF"/>
+                  <path d="M60 60q10-22 34-14q20-16 38 4q22 2 18 24q-4 18-26 14q-14 14-34 4q-26 4-30-32z" fill="#2A303A" stroke="#5E6778" stroke-width="2"/>
+                  <text x="98" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="#9AA3B2">？</text>
+                  <rect x="150" y="120" width="210" height="120" rx="10" fill="#0B0D11" stroke="#3A4250" stroke-width="3"/>
+                  <rect x="134" y="240" width="242" height="10" rx="4" fill="#3A4250"/>
+                  <g font-size="15" fill="#9AA3B2">
+                    <rect x="164" y="134" width="182" height="28" rx="6" fill="#1B202B"/><text x="176" y="154">♪ 明るい ピアノ 1</text>
+                    <rect x="164" y="168" width="182" height="28" rx="6" fill="#1B202B"/><text x="176" y="188">♪ かわいい 木琴 3</text>
+                    <rect x="164" y="202" width="182" height="28" rx="6" fill="#1B202B"/><text x="176" y="222">♪ ほのぼの 12</text>
+                  </g>
+                  <g stroke="#5E6778" stroke-width="3" stroke-linecap="round">
+                    <path d="M322 140l14 16M336 140l-14 16M322 174l14 16M336 174l-14 16M322 208l14 16M336 208l-14 16"/>
+                  </g>
+                  <text x="200" y="34" text-anchor="middle" font-size="16" fill="#9AA3B2">動画に合う曲は、探しても無い</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">1</span><span>子どもの動画に付ける曲は、無料の素材から「近いもの」を探すしかなかった<small>歌が入った曲は、なおさら見つからない</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="人が帳面に「おさんぽ おさんぽ てをつないで」の歌詞を書き、ロボットの Claude に渡している。ロボットの上には「やさしいピアノと木琴・女の人の声」の札">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <circle cx="70" cy="120" r="22" fill="#F2C9A0"/>
+                  <path d="M36 232q0-66 34-66t34 66z" fill="#4F8CFF"/>
+                  <g transform="rotate(-6 170 150)">
+                    <rect x="112" y="92" width="120" height="130" rx="8" fill="#E6E9EF"/>
+                    <path d="M126 92v130" stroke="#FF6B6B" stroke-width="2"/>
+                    <text x="136" y="122" font-size="15" font-weight="700" fill="#0F1115">[サビ]</text>
+                    <text x="136" y="148" font-size="16" fill="#0F1115">おさんぽ</text>
+                    <text x="136" y="172" font-size="16" fill="#0F1115">おさんぽ</text>
+                    <text x="136" y="196" font-size="16" fill="#0F1115">てをつないで</text>
+                  </g>
+                  <use href="#robot" x="262" y="104" width="100" height="125"/>
+                  <rect x="240" y="40" width="148" height="50" rx="10" fill="#271F3A" stroke="#B48CFF" stroke-width="2"/>
+                  <text x="314" y="61" text-anchor="middle" font-size="15" fill="#E6E9EF">やさしいピアノと</text>
+                  <text x="314" y="81" text-anchor="middle" font-size="15" fill="#E6E9EF">木琴・女の人の声</text>
+                  <path d="M236 160h16" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/>
+                  <text x="200" y="258" text-anchor="middle" font-size="15" fill="#9AA3B2">曲の説明 1 行と、歌詞を渡すだけ</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">2</span><span>歌詞と「どんな曲か」の 1 行を Claude に渡すと、歌入りの 1 曲になる<small>30 の言語に対応（README）。楽譜（ABC 記法）を先に書かせて、直してから歌わせることもできる</small></span></div>
+            </div>
+            <div class="rowlab after">入れると</div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="家の形をした Mac の中で、ロボットが楽譜を書き、マイクで歌っている。家の外の雲には錠前がかかり、点線の矢印は家の外へ出ていない">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <path d="M40 120L180 40l140 80v120H40z" fill="#1B202B" stroke="#36C2A8" stroke-width="3" stroke-linejoin="round"/>
+                  <text x="180" y="98" text-anchor="middle" font-size="16" font-weight="800" fill="#36C2A8">この Mac の中</text>
+                  <rect x="64" y="128" width="110" height="80" rx="6" fill="#E6E9EF"/>
+                  <g stroke="#5E6778" stroke-width="1.5"><path d="M72 146h94M72 154h94M72 162h94M72 170h94M72 178h94"/></g>
+                  <g fill="#0F1115"><circle cx="86" cy="166" r="4"/><circle cx="104" cy="158" r="4"/><circle cx="122" cy="150" r="4"/><circle cx="140" cy="158" r="4"/><circle cx="156" cy="170" r="4"/></g>
+                  <text x="119" y="200" text-anchor="middle" font-size="15" font-weight="700" fill="#0F1115">楽譜</text>
+                  <use href="#robot-happy" x="190" y="120" width="88" height="110"/>
+                  <rect x="276" y="150" width="10" height="44" rx="4" fill="#9AA3B2"/><circle cx="281" cy="146" r="10" fill="#5E6778"/>
+                  <text x="300" y="150" font-size="22" fill="#FFB454">♪</text><text x="296" y="186" font-size="18" fill="#FFB454">♫</text>
+                  <path d="M340 70q20-16 40 0q14-2 14 12q0 12-14 12h-40q-12 0-12-12q0-12 12-12z" fill="#2A303A"/>
+                  <rect x="352" y="98" width="20" height="16" rx="3" fill="#FF6B6B"/><path d="M356 98v-6a6 6 0 0 1 12 0v6" stroke="#FF6B6B" stroke-width="3" fill="none"/>
+                  <path d="M318 196h46" stroke="#5E6778" stroke-width="3" stroke-dasharray="5 6"/>
+                  <path d="M368 186l12 20M380 186l-12 20" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/>
+                  <text x="200" y="262" text-anchor="middle" font-size="15" fill="#9AA3B2">歌詞も声も、外のサービスに送らない</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">3</span><span>作るのは全部この Mac の中。歌詞も出来た曲も外に出ない<small>Apple silicon では 3 つのモデルを MLX で動かす。モデルは合わせて約 11GB（Hugging Face から取り寄せ。登録なし）</small></span></div>
+            </div>
+            <div class="pnl">
+              <div class="scene">
+                <svg viewBox="0 0 400 270" role="img" aria-label="曲の長さの帯の上を、書き上がった部分が再生の位置より先に伸びている。ストップウォッチの横に、最初の音まで 26 秒（この Mac の 2 回目）">
+                  <rect width="400" height="270" fill="#151922"/>
+                  <text x="200" y="38" text-anchor="middle" font-size="16" fill="#9AA3B2">聴いているあいだに、続きが書き上がる</text>
+                  <rect x="30" y="98" width="340" height="34" rx="8" fill="#1B202B" stroke="#3A4250" stroke-width="2"/>
+                  <rect x="30" y="98" width="230" height="34" rx="8" fill="#12302B" stroke="#36C2A8" stroke-width="2"/>
+                  <text x="190" y="121" text-anchor="middle" font-size="15" font-weight="700" fill="#36C2A8">書き上がった所</text>
+                  <path d="M110 84v62" stroke="#FFB454" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M102 80h16l-8 12z" fill="#FFB454"/>
+                  <text x="110" y="168" text-anchor="middle" font-size="15" font-weight="700" fill="#FFB454">いま聴いている所</text>
+                  <circle cx="200" cy="222" r="26" fill="#0B0D11" stroke="#E6E9EF" stroke-width="3"/>
+                  <rect x="194" y="188" width="12" height="8" rx="2" fill="#E6E9EF"/>
+                  <path d="M200 222V204M200 222l12 8" stroke="#36C2A8" stroke-width="3" stroke-linecap="round"/>
+                  <text x="246" y="216" font-size="15" fill="#9AA3B2">最初の音まで 26 秒</text>
+                  <text x="246" y="236" font-size="15" fill="#9AA3B2">（この Mac・2 回目）</text>
+                </svg>
+              </div>
+              <div class="cap"><span class="no">4</span><span>曲は 30 秒ずつ流しながら作られ、聴いているあいだに続きが書き上がる<small>この Mac（M4 Pro）では、最初の 30 秒分が 26〜34 秒で出て、60 秒の曲は 53〜60 秒で書き上がった。公称は M5 Max で最初の音まで 10.7 秒（README）</small></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>できた歌（2 曲目・60 秒）。歌詞は Claude が書いた、散歩の歌</h3>
+          <div class="song">
+            <div class="scene">
+              <svg viewBox="0 0 400 150" role="img" aria-label="再生ボタンと音の波形。おさんぽの歌、60 秒、この Mac で作った">
+                <rect width="400" height="150" fill="#151922"/>
+                <circle cx="56" cy="75" r="32" fill="#36C2A8"/><path d="M48 58v34l28-17z" fill="#0F1115"/>
+                <g fill="#B48CFF">
+                  <rect x="110" y="66" width="6" height="18" rx="3"/><rect x="122" y="54" width="6" height="42" rx="3"/><rect x="134" y="44" width="6" height="62" rx="3"/><rect x="146" y="58" width="6" height="34" rx="3"/><rect x="158" y="40" width="6" height="70" rx="3"/><rect x="170" y="52" width="6" height="46" rx="3"/><rect x="182" y="62" width="6" height="26" rx="3"/><rect x="194" y="46" width="6" height="58" rx="3"/><rect x="206" y="36" width="6" height="78" rx="3"/><rect x="218" y="50" width="6" height="50" rx="3"/><rect x="230" y="60" width="6" height="30" rx="3"/><rect x="242" y="44" width="6" height="62" rx="3"/><rect x="254" y="56" width="6" height="38" rx="3"/><rect x="266" y="42" width="6" height="66" rx="3"/><rect x="278" y="58" width="6" height="34" rx="3"/><rect x="290" y="64" width="6" height="22" rx="3"/><rect x="302" y="52" width="6" height="46" rx="3"/><rect x="314" y="62" width="6" height="26" rx="3"/><rect x="326" y="68" width="6" height="14" rx="3"/>
+                </g>
+                <text x="340" y="70" font-size="16" font-weight="800" fill="#E6E9EF">60 秒</text>
+                <text x="340" y="92" font-size="15" fill="#9AA3B2">M4 Pro</text>
+              </svg>
+            </div>
+            <audio controls preload="metadata" src="media/2026-12-13-osanpo.m4a"></audio>
+          </div>
+          <div class="split">
+            <div class="win">
+              <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span>渡した歌詞 → whisper の書き起こし（2 曲目）</span></div>
+              <div class="code">
+                <div class="ln"><span class="no">1</span><span class="tx">あさのひかりが まどをたたく → 朝の光が窓を叩く</span><span class="pill good">同じ</span></div>
+                <div class="ln"><span class="no">2</span><span class="tx">くつをはいたら げんかんあけて → 靴を履いたら玄関開けて</span><span class="pill good">同じ</span></div>
+                <div class="ln"><span class="no">3</span><span class="tx">ちいさなてと おおきなて → 小さな手と大きな手</span><span class="pill good">同じ</span></div>
+                <div class="ln"><span class="no">4</span><span class="tx">きょうはどこまで あるこうか → 今日はどこまで歩こうか</span><span class="pill good">同じ</span></div>
+                <div class="ln"><span class="no">5</span><span class="tx">おさんぽ おさんぽ てをつないで → お散歩 お散歩 手をつないで</span><span class="pill good">同じ</span></div>
+                <div class="ln"><span class="no">6</span><span class="tx">はっぱのおとが ララララ → 葉っぱの音が ララララ</span><span class="pill good">同じ</span></div>
+                <div class="ln"><span class="no">7</span><span class="tx">おさんぽ おさんぽ いっしょにいこう → お散歩 お散歩 一緒に行こう</span><span class="pill good">同じ</span></div>
+                <div class="ln"><span class="no">8</span><span class="tx">そらまでとどけ ララララ → 空まで届け ララララ</span><span class="pill good">同じ</span></div>
+              </div>
+            </div>
+            <div class="ans">
+              <div class="t">聞き取れた行</div>
+              <div class="who"><span class="big good">8 / 8</span><span>行（2 曲目）</span></div>
+              <div class="why">
+                <div><b>1 曲目</b>: 7 / 8 行。3 行は 1 字も違わず、「はっぱ」が「旗」に聞こえた所など 4 行は近い音。最後の 1 行は出なかった</div>
+                <div><b>書き起こし</b>: 本人がふだん使う whisper-cli（large-v3-turbo）</div>
+                <div><span class="f">空耳</span>: 前奏と終わりの無音に「作詞・作曲…」「ご視聴ありがとう…」が出た。whisper の癖</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>この Mac では、最初の 30 秒分の音が 26 秒で届き、60 秒の曲が 53 秒で書き上がった</h3>
+          <div class="vs">
+            <div class="scene">
+              <svg viewBox="0 0 400 240" role="img" aria-label="ストップウォッチに 26 秒。最初の 30 秒分の音が届くまで">
+                <rect width="400" height="240" fill="#151922"/>
+                <text x="200" y="32" text-anchor="middle" font-size="16" fill="#9AA3B2">最初の 30 秒分の音が届くまで</text>
+                <circle cx="200" cy="120" r="60" fill="#0B0D11" stroke="#E6E9EF" stroke-width="4"/>
+                <rect x="190" y="50" width="20" height="12" rx="3" fill="#E6E9EF"/>
+                <path d="M200 120 L200 60 A60 60 0 0 1 251 151 Z" fill="#36C2A8" opacity=".35"/>
+                <path d="M200 120V70M200 120l40 26" stroke="#36C2A8" stroke-width="4" stroke-linecap="round"/>
+                <text x="200" y="212" text-anchor="middle" font-size="32" font-weight="800" fill="#36C2A8">26 秒</text>
+                <text x="200" y="234" text-anchor="middle" font-size="15" fill="#9AA3B2">1 回目は 34 秒（読み込みが長かった）</text>
+              </svg>
+            </div>
+            <div class="mid plain">／</div>
+            <div class="scene">
+              <svg viewBox="0 0 400 240" role="img" aria-label="2 本の帯。上は曲の長さ 60 秒、下は書き上がるまで 53 秒で、曲より短い">
+                <rect width="400" height="240" fill="#151922"/>
+                <text x="200" y="32" text-anchor="middle" font-size="16" fill="#9AA3B2">曲の長さと、書き上がるまで</text>
+                <text x="40" y="84" font-size="15" fill="#9AA3B2">曲</text>
+                <rect x="80" y="66" width="280" height="26" rx="6" fill="#3A4250"/>
+                <text x="350" y="85" text-anchor="end" font-size="15" font-weight="700" fill="#E6E9EF">60 秒</text>
+                <text x="40" y="134" font-size="15" fill="#9AA3B2">作る</text>
+                <rect x="80" y="116" width="248" height="26" rx="6" fill="#36C2A8"/>
+                <text x="320" y="135" text-anchor="end" font-size="15" font-weight="800" fill="#0F1115">53 秒</text>
+                <text x="200" y="200" text-anchor="middle" font-size="28" font-weight="800" fill="#36C2A8">聴くより速い</text>
+                <text x="200" y="228" text-anchor="middle" font-size="15" fill="#9AA3B2">モデルの読み込み 3.9 秒を含む（2 回目）</text>
+              </svg>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>4 ビットの言語モデルで、曲の長さを 60 秒に決めて 2 回作った。1 回目は読み込み 8.5 秒・最初の音 33.6 秒・書き終わり 60.0 秒、2 回目は 3.9 秒・25.9 秒・53.4 秒（作る道具が出す時刻の記録から）</li>
+            <li>説明に「92 BPM」と書いたが、モデルの計画は 136 BPM と 188 BPM だった。テンポは説明の文では効かなかった</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>丸ごとの審査は Codex が止めた。曲作りに使う部分だけを審査し直すと、両方が通した</h3>
+          <div class="judge">
+            <div class="jh"><span>入れる前の審査（Claude と Codex が別々に中身を読む）</span><span>Claude</span><span>Codex</span></div>
+            <div class="jr"><span>丸ごと（101 ファイル・README 込み）<small>Codex が止めた所: README の入れ方（<code>curl … | sh</code>・署名の無いアプリ・AI にプラグインを入れさせる案内）と、カバー曲の機能が指定のフォルダのコードを動かす所</small></span><span class="g">✓</span><span class="b">✕</span></div>
+            <div class="jr"><span>使う部分だけ（96 ファイル。README とカバー曲の部品を除いた写し）<small>曲を作る <code>generate.py</code> の道筋は、カバー曲の部品を読み込まない（コードで確かめた）</small></span><span class="g">✓</span><span class="g">✓</span></div>
+          </div>
+          <ul class="notes">
+            <li>入れたのは依存だけ（<code>uv sync --extra mlx --frozen --no-install-project --no-build</code>。入ったのは 73 個。どれも組み立て済みの wheel で、入れるときに動くコードは無い）。動かしたのは審査した写しだけ。HOME とキャッシュを一時フォルダに替え、トークン類の環境変数は渡していない</li>
+            <li>使う部分だけを審査し直すやり方は、12/9 号の mlx-audio と同じ。依存（mlx・transformers など）の中身までは読んでいない</li>
+          </ul>
+        </section>
+
+        <section class="sec">
+          <h3>気をつけること</h3>
+          <div class="warns">
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" fill="#3A2A12" stroke="#FFB454" stroke-width="2"/><path d="M11 18h14" stroke="#FFB454" stroke-width="3" stroke-linecap="round"/><path d="M14 12l-3 6 3 6M22 12l3 6-3 6" stroke="#FFB454" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><div><b>テンポは文では効かない</b><span>「92 BPM」と書いても 136 と 188 になった。楽譜（ABC 記法）を先に書かせて直す口（<code>--abc</code>）は試していない</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4l15 27H3z" fill="#3A1A1D" stroke="#FF6B6B" stroke-width="2" stroke-linejoin="round"/><path d="M18 13v9M18 26.5v.5" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/></svg><div><b>楽な入れ方は審査できない</b><span>アプリと 1 行の install は中身を読めない。今夜の入れ方は、取り寄せたソースから使う部分を写して venv で動かす形</span></div></div>
+            <div class="warn"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="5" width="22" height="26" rx="3" fill="#16233D" stroke="#4F8CFF" stroke-width="2"/><path d="M12 13h12M12 18h12M12 23h7" stroke="#9AA3B2" stroke-width="2" stroke-linecap="round"/></svg><div><b>重みは独自の利用条件</b><span>年の売上 50 万ドルまでは商用でも使える。作った曲の権利は主張しない（利用条件の 4・6 条）。モデルは約 11GB</span></div></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h3>始めるなら</h3>
+          <div class="steps">
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="6" width="26" height="24" rx="4" fill="#12302B" stroke="#36C2A8" stroke-width="2"/><path d="M11 14h14M11 20h9" stroke="#36C2A8" stroke-width="2.5" stroke-linecap="round"/></svg><div><i>1</i>今夜の審査済みの写しと venv の作り方（記録に残した）で、一時フォルダに同じ環境を作る</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="5" width="22" height="26" rx="3" fill="#E6E9EF"/><path d="M12 12h12M12 17h12M12 22h8" stroke="#5E6778" stroke-width="2" stroke-linecap="round"/></svg><div><i>2</i>子どもの散歩の動画に合わせて自分で歌詞を書き、長さを動画に合わせて 2〜3 曲作って選ぶ</div></div>
+            <div class="st"><svg class="ico" viewBox="0 0 36 36" aria-hidden="true"><rect x="9" y="3" width="18" height="30" rx="4" fill="#0B0D11" stroke="#B48CFF" stroke-width="2"/><path d="M15 13v10l8-5z" fill="#B48CFF"/></svg><div><i>3</i>選んだ曲を動画の BGM にして、祖父母に送る前に家族で聴く</div></div>
+          </div>
+          <div class="go">
+            <a class="gobtn" href="https://board.rinodot.dev/brief?d=2026-12-13&amp;i=2&amp;m=adopt" target="_blank" rel="noopener">▶ これを始める<small>子どもの散歩の動画に、自分で書いた歌詞の歌を Mac の中で作って付ける</small></a>
+            <form class="dig" action="https://board.rinodot.dev/brief" method="get" target="_blank">
+              <input type="hidden" name="d" value="2026-12-13"><input type="hidden" name="i" value="2"><input type="hidden" name="m" value="dig">
+              <label for="q2">この記事を深掘りする</label>
+              <textarea id="q2" name="q" placeholder="聞きたいことを書く（空でもよい）"></textarea>
+              <small>送ると確認画面が開き、▶ を押すと Mac の Orca でセッションが始まる</small>
+              <button type="submit">送信</button>
+            </form>
+          </div>
+          <p class="src">出典: <a href="https://github.com/ACE-Music/ACE-Music-V1-Flash">ACE Music V1 Flash のリポジトリ（v0.1.0 は 2026-12-11・v0.1.1 は 12-12）</a>・<a href="https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/INSTALL.md">入れ方とモデル（INSTALL.md）</a>・<a href="https://huggingface.co/ACE-Music/ACE-Music-V1-Flash">Hugging Face のモデルと利用条件</a></p>
+        </section>
+
+      </article>
+
+      <!-- ================= 見送り ================= -->
+      <article class="item" id="skip">
+        <div class="tags"><span class="tag plain">見送り</span></div>
+        <h2 class="skiph">中身を読めず止めたもの</h2>
+        <div class="skipl">
+          <div><b>sleepytoken（寝ているあいだに、サブスクの使い残しで「いつかやる」を作らせる）</b><span>会話の記録やメモから手を付けていない案を拾い、Claude や Codex に一晩で作らせる道具（12/8 公開・★1,046）。npm の配布物を取り寄せると、中身は OS ごとのビルド済みのバイナリだけだった。ソースは Rust で、組み立てる cargo がこの Mac に無い。審査できないので入れていない</span></div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-jump]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var t=document.getElementById(a.getAttribute('data-jump')); if(!t) return;
+      e.preventDefault();
+      t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
